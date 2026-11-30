@@ -1,5 +1,5 @@
 /**
- * Web worker for loading default metadata shapes without blocking the React UI.
+ * Web worker for loading default metadata shapes without blocking the Vue UI.
  * It fetches RO-kit AIMS profiles, combines their definitions, caches the
  * in-flight request, and responds to metadataShapesService messages.
  */

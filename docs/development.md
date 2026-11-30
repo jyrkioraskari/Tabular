@@ -72,8 +72,9 @@ root modules, `LICENSE`, `THIRD_PARTY_LICENSES.md`, and
 
 For the complete suggestion, memory, and auto-application flow, see the [column annotation developer guide](column-annotation-developer-guide.md).
 
-- `src/App.jsx` defines the canvas, connections, parsing, and data propagation.
-- `src/nodes/` contains workflow node interfaces.
+- `src/vue/App.vue` owns the Vue Flow canvas and editor controls.
+- `src/vue/workflowController.js` supplies workflow state, connections, parsing, and data propagation.
+- `src/vue/` contains the Vue Flow node interfaces and annotation composables.
 - `src/services/` contains metadata, vocabulary, RDF, RO-Crate, and Coscine
   logic.
 - `src/services/nodeExchange.js` serializes, sanitizes, and validates JSON
@@ -88,13 +89,13 @@ For the complete suggestion, memory, and auto-application flow, see the [column 
   returns the JSON the user script prints. Guarded by a custom header, a
   loopback Host check, size caps, and a kill timeout. `TABULAR_PYTHON_BIN`
   overrides the interpreter. `src/services/pythonNodeClient.js` is the
-  renderer-side fetch client plus input collection; `src/nodes/PythonNode.jsx`
+  renderer-side fetch client plus input collection; `src/vue/PythonNode.vue`
   is the node UI.
 - `n8nNodeServer.js` (repo root) forwards an explicitly configured n8n webhook
   call from the loopback server. It validates the URL, uses a custom local
   request header, and bounds request size, response size, and wait time.
   `src/services/n8nNodeClient.js` collects connected node snapshots and calls
-  the bridge; `src/nodes/N8nCommunityNode.jsx` is the canvas UI. Community
+  the bridge; `src/vue/N8nCommunityNode.vue` is the canvas UI. Community
   packages execute in the user's n8n instance, not in Tabular.
 - `server.js` serves the production bundle and provides loopback-only service
   proxies.

@@ -7,7 +7,6 @@ import { useColumnAnnotationMemory } from '../hooks/useColumnAnnotationMemory';
 import ColumnAnnotationReview from './ColumnAnnotationReview';
 import ColumnAnnotationMemoryControls from './ColumnAnnotationMemoryControls';
 import { findRememberedAnnotations } from '../services/annotationMemory';
-import NodeHandle from './NodeHandle';
 import NodeInfoButton from './NodeInfoButton';
 
 const UNIT_DRAG_MIME_TYPE = 'application/tabulatrdm-unit';
@@ -19,6 +18,7 @@ export default function ColumnDescriptionNode({ id, data, selected, onFieldsChan
   const hasTerminologyInput = data.terminologyInput === true;
   const unitInput = data.unitInput ?? null;
   const language = data.language ?? 'en';
+  const german = language === 'de';
   const vocabularyId = data.selectedVocabularyId || '';
   const [selectedColumn, setSelectedColumn] = useState(null);
   const [mobileReviewOpen, setMobileReviewOpen] = useState(false);
@@ -229,19 +229,15 @@ export default function ColumnDescriptionNode({ id, data, selected, onFieldsChan
 
   return (
     <div className={`column-description-node${selected ? ' selected' : ''}`}>
-      <NodeHandle
-        type="target"
-        accepts={['Tabular file', 'Terminology Service', 'Units']}
-      />
       <div className="column-description-node__header">
         <img src={tabularSchemaIcon} alt="" className="column-description-node__icon" />
         <p className="column-description-node__title">{data.label}</p>
       </div>
 
       {hasTerminologyInput || reviewLoading || reviewError ? <div className="column-description-node__review-controls nodrag nopan">
-        {hasTerminologyInput ? <small>Searching all vocabularies</small> : null}
-        {reviewLoading ? <small>Suggesting annotations...</small> : null}
-        {reviewError ? <p role="alert">{reviewError} <button type="button" onClick={runAnnotationSuggestions}>Retry</button></p> : null}
+        {hasTerminologyInput ? <small>{german ? 'Alle Vokabulare werden durchsucht' : 'Searching all vocabularies'}</small> : null}
+        {reviewLoading ? <small>{german ? 'Annotationen werden vorgeschlagen…' : 'Suggesting annotations...'}</small> : null}
+        {reviewError ? <p role="alert">{reviewError} <button type="button" onClick={runAnnotationSuggestions}>{german ? 'Erneut versuchen' : 'Retry'}</button></p> : null}
       </div> : null}
 
       <div ref={workspaceRef} className={`column-description-node__workspace${mobileReviewOpen ? ' column-description-node__workspace--review' : ''}`}>
@@ -252,17 +248,17 @@ export default function ColumnDescriptionNode({ id, data, selected, onFieldsChan
           <table className="column-description-node__table">
             <thead>
               <tr>
-                <th>Header</th>
-                <th>Review</th>
-                <th>Column Description</th>
-                <th>Unit</th>
+                <th>{german ? 'Überschrift' : 'Header'}</th>
+                <th>{german ? 'Prüfen' : 'Review'}</th>
+                <th>{german ? 'Spaltenbeschreibung' : 'Column Description'}</th>
+                <th>{german ? 'Einheit' : 'Unit'}</th>
               </tr>
             </thead>
             <tbody>
               {fields.map((field, index) => (
                 <tr key={`${field.header || 'header'}-${index}`}>
-                  <td>{field.header || `Column ${index + 1}`}</td>
-                  <td><button ref={(element) => { reviewButtonsRef.current[index] = element; }} type="button" className="nodrag nopan" aria-label={`Review column ${field.header || index + 1}`} aria-current={selectedColumn === index ? 'true' : undefined} onClick={() => openReview(index)}>Review</button></td>
+                  <td>{field.header || `${german ? 'Spalte' : 'Column'} ${index + 1}`}</td>
+                  <td><button ref={(element) => { reviewButtonsRef.current[index] = element; }} type="button" className="nodrag nopan" aria-label={`${german ? 'Spalte prüfen' : 'Review column'} ${field.header || index + 1}`} aria-current={selectedColumn === index ? 'true' : undefined} onClick={() => openReview(index)}>{german ? 'Prüfen' : 'Review'}</button></td>
                   <td
                     className="column-description-node__description-cell"
                     onDragOver={handleDropTargetDragOver}
@@ -283,8 +279,8 @@ export default function ColumnDescriptionNode({ id, data, selected, onFieldsChan
                       title={field.descriptionUri || undefined}
                       placeholder={
                         hasTerminologyInput
-                          ? 'Type to search, or drag a concept'
-                          : 'Type or drag a terminology concept'
+                          ? (german ? 'Zum Suchen tippen oder einen Begriff hierher ziehen' : 'Type to search, or drag a concept')
+                          : (german ? 'Begriff eingeben oder aus der Terminologie hierher ziehen' : 'Type or drag a terminology concept')
                       }
                     />
                   </td>
@@ -305,7 +301,7 @@ export default function ColumnDescriptionNode({ id, data, selected, onFieldsChan
                       onDrop={(event) => handleUnitDrop(event, index)}
                       title={field.unitUri || undefined}
                       placeholder={
-                        'Type to search, or drag a unit'
+                        german ? 'Zum Suchen tippen oder eine Einheit hierher ziehen' : 'Type to search, or drag a unit'
                       }
                     />
                   </td>
@@ -315,10 +311,10 @@ export default function ColumnDescriptionNode({ id, data, selected, onFieldsChan
           </table>
         </div>
       ) : (
-        <p className="column-description-node__empty">No headers available</p>
+        <p className="column-description-node__empty">{german ? 'Keine Spaltenüberschriften vorhanden' : 'No headers available'}</p>
       )}
 
-      {mobileReviewOpen ? <button type="button" className="column-description-node__back nodrag nopan" onClick={closeReview}>Back to columns</button> : null}
+      {mobileReviewOpen ? <button type="button" className="column-description-node__back nodrag nopan" onClick={closeReview}>{german ? 'Zurück zu den Spalten' : 'Back to columns'}</button> : null}
       <ColumnAnnotationReview
         selectedIndex={selectedColumn}
         rows={data.rows || []}
@@ -348,7 +344,7 @@ export default function ColumnDescriptionNode({ id, data, selected, onFieldsChan
               {suggestionError}
             </p>
           ) : isLoadingSuggestions ? (
-            <p className="column-description-node__suggestion-status">Searching...</p>
+            <p className="column-description-node__suggestion-status">{german ? 'Suche läuft…' : 'Searching...'}</p>
           ) : (
             <ul>
               {suggestions.map((suggestion) => (
@@ -375,11 +371,12 @@ export default function ColumnDescriptionNode({ id, data, selected, onFieldsChan
 
       {unitInput?.quantityKindLabel ? (
         <p className="column-description-node__status">
-          Unit suggestions filtered by {unitInput.quantityKindLabel}
+          {german ? 'Einheiten gefiltert nach' : 'Unit suggestions filtered by'} {unitInput.quantityKindLabel}
         </p>
       ) : null}
 
       <ColumnAnnotationMemoryControls
+        language={language}
         rememberAnnotations={rememberAnnotations}
         storageError={storageError}
         annotationMemory={annotationMemory}
@@ -396,7 +393,6 @@ export default function ColumnDescriptionNode({ id, data, selected, onFieldsChan
         nodeType={data.infoNodeType || 'columnDescription'}
         language={data.language}
       />
-      <NodeHandle type="source" connectsTo={['RO-Crate']} />
     </div>
   );
 }

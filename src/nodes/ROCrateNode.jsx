@@ -6,10 +6,10 @@ import { useCallback, useEffect, useState } from 'react';
 import roCrateLogo from '../assets/RO-Crate.png';
 import { configuredDatasetLicense, createROCratePackage } from '../services/roCrateExport';
 import { countTurtleTriplesInWorker } from '../services/rdfTripleCountService';
-import NodeHandle from './NodeHandle';
 import NodeInfoButton from './NodeInfoButton';
 
 export default function ROCrateNode({ id, data, selected, onLicenseChange }) {
+  const german = data.language === 'de';
   const [tripleCount, setTripleCount] = useState(0);
   const [rdfStatus, setRdfStatus] = useState('');
   const [rdfError, setRdfError] = useState('');
@@ -22,11 +22,11 @@ export default function ROCrateNode({ id, data, selected, onLicenseChange }) {
     ? pendingRdfInputs[0].replace(/ 1$/, '')
     : pendingRdfInputs.join(', ');
   const pendingStatus = pendingRdfInputs.length > 0
-    ? `Waiting for ${pendingInputNames}.`
+    ? (german ? `Warten auf ${pendingInputNames}.` : `Waiting for ${pendingInputNames}.`)
     : '';
   const displayStatus = turtleContent
     ? [rdfStatus, pendingStatus].filter(Boolean).join(' ')
-    : pendingStatus || 'Connect an input to build an RO-Crate.';
+    : pendingStatus || (german ? 'Eingang verbinden, um ein RO-Crate zu erstellen.' : 'Connect an input to build an RO-Crate.');
 
   useEffect(() => {
     let isActive = true;
@@ -105,35 +105,26 @@ export default function ROCrateNode({ id, data, selected, onLicenseChange }) {
 
   return (
     <div className={`ro-crate-node${selected ? ' selected' : ''}`}>
-      <NodeHandle
-        type="target"
-        accepts={[
-          'Tabular file',
-          'Preview Tabular Data',
-          'Column Descriptions',
-          'Metadata Form',
-        ]}
-      />
       <div className="ro-crate-node__header">
         <img src={roCrateLogo} alt="" className="ro-crate-node__icon" />
         <p className="ro-crate-node__title">{data.label}</p>
       </div>
-      <p className="rdf-node__count">{tripleCount} triples in RO-Crate</p>
+      <p className="rdf-node__count">{tripleCount} {german ? 'Tripel im RO-Crate' : 'triples in RO-Crate'}</p>
       {displayStatus ? <p className="ro-crate-node__status">{displayStatus}</p> : null}
       {rdfError ? <p className="rdf-node__error">{rdfError}</p> : null}
       {configuredLicense ? (
-        <p className="ro-crate-node__status">Dataset licence from export_config: {configuredLicense}</p>
+        <p className="ro-crate-node__status">{german ? 'Datenlizenz aus export_config:' : 'Dataset licence from export_config:'} {configuredLicense}</p>
       ) : (
         <label className="ro-crate-node__license nodrag">
-          Dataset licence
+          {german ? 'Datenlizenz' : 'Dataset licence'}
           <select value={data.datasetLicense || ''} onChange={(event) => onLicenseChange?.(id, event.target.value)}>
-            <option value="">Choose a licence</option>
+            <option value="">{german ? 'Lizenz auswählen' : 'Choose a licence'}</option>
             <option value="CC BY 4.0">CC BY 4.0</option>
-            <option value="unspecified">Unspecified (omit licence claim)</option>
+            <option value="unspecified">{german ? 'Nicht angegeben (keine Lizenzerklärung)' : 'Unspecified (omit licence claim)'}</option>
           </select>
         </label>
       )}
-      {!chosenLicense ? <p className="ro-crate-node__status">Choose a dataset licence before export or upload.</p> : null}
+      {!chosenLicense ? <p className="ro-crate-node__status">{german ? 'Vor dem Export oder Hochladen eine Datenlizenz auswählen.' : 'Choose a dataset licence before export or upload.'}</p> : null}
       {downloadError ? <p className="rdf-node__error" role="alert">{downloadError}</p> : null}
       <button
         type="button"
@@ -141,10 +132,9 @@ export default function ROCrateNode({ id, data, selected, onLicenseChange }) {
         disabled={!canDownload}
         onClick={handleCrateDownload}
       >
-        Download RO-Crate
+        {german ? 'RO-Crate herunterladen' : 'Download RO-Crate'}
       </button>
       <NodeInfoButton nodeType="roCrate" language={data.language} />
-      <NodeHandle type="source" connectsTo={['Coscine']} />
     </div>
   );
 }

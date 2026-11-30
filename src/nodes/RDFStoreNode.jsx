@@ -2,7 +2,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import rdfLogo from '../assets/250px-Rdf_logo.svg.png';
 import { parseTurtleStore } from '../services/turtleStore';
-import NodeHandle from './NodeHandle';
 import NodeInfoButton from './NodeInfoButton';
 
 export default function RDFStoreNode({ data, selected }) {
@@ -52,7 +51,6 @@ export default function RDFStoreNode({ data, selected }) {
 
   return (
     <div className={`rdf-node${selected ? ' selected' : ''}`}>
-      <NodeHandle type="target" accepts={['Metadata Form', 'Column Descriptions']} />
       <div className="rdf-node__header">
         <img src={rdfLogo} alt="" className="rdf-node__icon" />
         <p className="rdf-node__title">{data.label}</p>
@@ -72,7 +70,6 @@ export default function RDFStoreNode({ data, selected }) {
       {!connectedInput ? <p className="rdf-node__status">Connect an RDF-producing node and press Save.</p> : null}
       {error ? <p className="rdf-node__error">{error}</p> : null}
       <NodeInfoButton nodeType="rdfStore" language={data.language} />
-      <NodeHandle type="source" connectsTo={['RO-Crate']} />
     </div>
   );
 }

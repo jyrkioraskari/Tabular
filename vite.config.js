@@ -1,5 +1,7 @@
 import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
+import vue from '@vitejs/plugin-vue';
+import { resolve } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { proxyRdfResource } from './rdfProxy.js';
 import { proxyAnnotationRerank } from './annotationRerankProxy.js';
 import { handleGroupAnnotationMemory } from './groupAnnotationMemoryServer.js';
@@ -77,7 +79,15 @@ async function proxyCoscineRequest(request, response) {
 
 export default defineConfig({
   plugins: [
-    react(),
+    vue({ template: { compilerOptions: { isCustomElement: (tag) => tag === 'shacl-form' } } }),
+    {
+      name: 'bundle-legal-notices',
+      generateBundle() {
+        for (const fileName of ['LICENSE', 'THIRD_PARTY_LICENSES.md', 'THIRD_PARTY_PROVENANCE.md']) {
+          this.emitFile({ type: 'asset', fileName, source: readFileSync(resolve(fileName)) });
+        }
+      },
+    },
     {
       name: 'coscine-api-proxy',
       configureServer(server) {
@@ -113,6 +123,9 @@ export default defineConfig({
       },
     },
   ],
+  build: {
+    rollupOptions: { input: resolve('index.html') },
+  },
   server: {
     host: '127.0.0.1',
     port: 5173,

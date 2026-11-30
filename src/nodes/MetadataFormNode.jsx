@@ -15,8 +15,8 @@ import {
   readBrowserDraft,
   writeBrowserDraft,
 } from '../services/browserDrafts';
+import { preserveMetadataValues } from '../services/metadataLanguageRdf';
 import metadataFormIcon from '../assets/Architetto_--_Formulario.svg';
-import NodeHandle from './NodeHandle';
 import NodeInfoButton from './NodeInfoButton';
 
 const defaultMetadataValuesSubject = 'https://example.org/datasets/ro-kit';
@@ -31,7 +31,10 @@ const defaultMetadataValues = `@prefix dcat: <http://www.w3.org/ns/dcat#> .
 const metadataDraftStoragePrefix = 'tabular-rdm.metadata-form-draft.v1';
 
 export default function MetadataFormNode({ id, data, selected, onRdfChange }) {
+  const language = data.language === 'de' ? 'de' : 'en';
+  const german = language === 'de';
   const formRef = useRef(null);
+  const languageObserverRef = useRef(null);
   const [isValid, setIsValid] = useState(false);
   const [hasSaved, setHasSaved] = useState(false);
   const [defaultShapes, setDefaultShapes] = useState('');
@@ -57,19 +60,38 @@ export default function MetadataFormNode({ id, data, selected, onRdfChange }) {
   rememberByKeyRef.current.set(storageKey, rememberDraft);
   const [storageError, setStorageError] = useState('');
   const initialFormValuesRef = useRef(null);
+  const languageChanged = initialFormValuesRef.current?.language !== language &&
+    initialFormValuesRef.current?.formKey === formKey &&
+    initialFormValuesRef.current?.storageKey === storageKey;
   if (
     initialFormValuesRef.current?.formKey !== formKey ||
     initialFormValuesRef.current?.storageKey !== storageKey ||
-    initialFormValuesRef.current?.carriedValuesRdf !== data.carriedValuesRdf
+    initialFormValuesRef.current?.carriedValuesRdf !== data.carriedValuesRdf ||
+    languageChanged
   ) {
     const savedRdf = typeof storedDraft?.rdf === 'string' ? storedDraft.rdf : '';
-    const hasPrefilledValues = Boolean(data.carriedValuesRdf || savedRdf);
+    let liveRdf = '';
+    let liveSubject;
+    if (languageChanged) {
+      try {
+        liveRdf = formRef.current?.serialize?.() || '';
+        liveSubject = (formRef.current?.shadowRoot || formRef.current)
+          ?.querySelector('shacl-node[data-node-id]')?.getAttribute('data-node-id') || undefined;
+        ({ rdf: liveRdf, subject: liveSubject } = preserveMetadataValues(liveRdf, liveSubject));
+      } catch {
+        // Keep the saved or carried values when the form has not finished loading.
+      }
+    }
+    const hasPrefilledValues = Boolean(liveRdf || data.carriedValuesRdf || savedRdf);
     initialFormValuesRef.current = {
       formKey,
       storageKey,
+      language,
       carriedValuesRdf: data.carriedValuesRdf,
-      values: data.carriedValuesRdf || savedRdf || (data.shapes ? undefined : defaultMetadataValues),
-      subject: hasPrefilledValues || data.shapes ? undefined : defaultMetadataValuesSubject,
+      values: liveRdf || data.carriedValuesRdf || savedRdf || (data.shapes ? undefined : defaultMetadataValues),
+      subject: liveRdf && liveSubject
+        ? liveSubject
+        : hasPrefilledValues || data.shapes ? undefined : defaultMetadataValuesSubject,
     };
   }
   const initialValues = initialFormValuesRef.current.values;
@@ -122,6 +144,8 @@ export default function MetadataFormNode({ id, data, selected, onRdfChange }) {
   }, [initialValues, isValid, removeSavedDraft, saveDraft]);
 
   const setFormElement = useCallback((formElement) => {
+    languageObserverRef.current?.disconnect();
+    languageObserverRef.current = null;
     formRef.current = formElement;
 
     if (!formElement) {
@@ -145,7 +169,24 @@ export default function MetadataFormNode({ id, data, selected, onRdfChange }) {
         return '';
       }
     });
-  }, []);
+
+    // data-language selects SHACL labels, while new langString editors leave
+    // their own language control empty. Default only empty controls so existing
+    // RDF literals keep their language when the interface language changes.
+    const defaultEmptyLanguages = () => {
+      for (const input of (formElement.shadowRoot || formElement).querySelectorAll('input.lang-chooser')) {
+        input.title = german ? 'Sprache des Textes' : 'Language of the text';
+        input.placeholder = german ? 'Sprache?' : 'lang?';
+        if (input.value) continue;
+        input.value = language;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    };
+    defaultEmptyLanguages();
+    const observer = new MutationObserver(defaultEmptyLanguages);
+    observer.observe(formElement.shadowRoot || formElement, { childList: true, subtree: true });
+    languageObserverRef.current = observer;
+  }, [language, german]);
 
   useEffect(() => {
     if (data.shapes) {
@@ -252,12 +293,6 @@ export default function MetadataFormNode({ id, data, selected, onRdfChange }) {
 
   return (
     <div className={`metadata-form-node${selected ? ' selected' : ''}`}>
-      <NodeHandle
-        type="target"
-        accepts={['Metadata Profile Search', 'Coscine']}
-        connected={profileInput ? [profileInput] : []}
-        unavailable={unavailableProfileInputs}
-      />
       <div className="metadata-form-node__header">
         <img src={metadataFormIcon} alt="" className="metadata-form-node__icon" />
         <p className="metadata-form-node__title">{data.label}</p>
@@ -266,16 +301,18 @@ export default function MetadataFormNode({ id, data, selected, onRdfChange }) {
       <div className="metadata-form-node__form-wrap">
         {shapes ? (
           <shacl-form
-            key={formKey}
+            key={`${formKey}-${language}`}
             ref={setFormElement}
             data-shapes={shapes}
             data-values={initialValues}
             data-values-subject={initialValuesSubject}
+            data-language={language}
+            data-loading={german ? 'Wird geladen…' : 'Loading...'}
             data-show-root-shape-label=""
           />
         ) : (
           <p className="metadata-form-node__loading">
-            {shapesError || 'Loading metadata form...'}
+            {shapesError || (german ? 'Metadatenformular wird geladen…' : 'Loading metadata form...')}
           </p>
         )}
       </div>
@@ -284,35 +321,34 @@ export default function MetadataFormNode({ id, data, selected, onRdfChange }) {
 
       <p className="metadata-form-node__status">
         {hasSaved
-          ? 'Metadata applied to connected nodes'
+          ? (german ? 'Metadaten auf verbundene Schritte angewendet' : 'Metadata applied to connected nodes')
           : isValid
-            ? 'Metadata is valid and applied automatically'
-            : 'Metadata not valid yet'}
+            ? (german ? 'Metadaten sind gültig und werden automatisch angewendet' : 'Metadata is valid and applied automatically')
+            : (german ? 'Metadaten sind noch nicht gültig' : 'Metadata not valid yet')}
       </p>
 
       <div className="metadata-form-node__browser-storage nodrag">
         <label
           className="metadata-form-node__remember"
-          title="Unchecking deletes saved form data from this browser."
+          title={german ? 'Beim Deaktivieren werden gespeicherte Formulardaten aus diesem Browser gelöscht.' : 'Unchecking deletes saved form data from this browser.'}
         >
           <input
             type="checkbox"
             checked={rememberDraft}
             onChange={handleRememberChange}
-            aria-description="Unchecking deletes saved form data from this browser."
+            aria-description={german ? 'Beim Deaktivieren werden gespeicherte Formulardaten aus diesem Browser gelöscht.' : 'Unchecking deletes saved form data from this browser.'}
           />
-          Remember typed metadata in this browser
+          {german ? 'Eingegebene Metadaten in diesem Browser merken' : 'Remember typed metadata in this browser'}
         </label>
         {rememberDraft ? (
           <button type="button" onClick={removeSavedDraft}>
-            Delete saved browser copy
+            {german ? 'Gespeicherte Browserkopie löschen' : 'Delete saved browser copy'}
           </button>
         ) : null}
         {storageError ? <p role="alert">{storageError}</p> : null}
       </div>
 
       <NodeInfoButton nodeType="metadataForm" language={data.language} />
-      <NodeHandle type="source" connectsTo={['RO-Crate', 'Coscine']} />
     </div>
   );
 }

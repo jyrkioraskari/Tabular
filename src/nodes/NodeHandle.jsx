@@ -1,4 +1,6 @@
+import { useContext } from 'react';
 import { Handle, Position } from '@xyflow/react';
+import { FlowHostContext } from './FlowHostContext';
 
 export default function NodeHandle({
   type,
@@ -7,10 +9,11 @@ export default function NodeHandle({
   connected = [],
   unavailable = [],
 }) {
+  const flowHost = useContext(FlowHostContext);
   const isInput = type === 'target';
   const compatibleNodes = isInput ? accepts : connectsTo;
 
-  if (compatibleNodes.length === 0) {
+  if (compatibleNodes.length === 0 || flowHost === 'vue') {
     return null;
   }
 

@@ -5,8 +5,6 @@ shareable research outputs. Its visual workflow brings column annotation,
 dataset metadata, RO-Crate packaging, and optional Coscine deposit into one
 place.
 
-![The Tabular workflow canvas](screen2.png)
-
 Free for all of us, forever.
 
 ## Start Tabular
@@ -105,8 +103,6 @@ Enter an API token, load and select a writable resource, complete and save the
 resulting form, then choose **Upload RO-Crate**. Nothing is uploaded before
 that final action.
 
-![A Tabular workflow connected to Coscine](screen.png)
-
 ## Optional: write a node in Python
 
 Drag **Python script** onto the canvas, connect any node to it, and write a
@@ -126,9 +122,9 @@ or a Python script. See [n8n community nodes](docs/n8n-community-nodes.md).
 
 ## Optional: share a workflow
 
-Use **Export workflow as JSON** in the sidebar to save the canvas as a plain
+Use **Export workflow** in the toolbar to save the canvas as a plain
 JSON file. The file contains node settings and entered text, never the loaded
-spreadsheet data. **Import JSON…** adds such a file back onto the canvas.
+spreadsheet data. **Import workflow** adds such a file back onto the canvas.
 See [Use the canvas and connections](docs/interface.md).
 
 ## Learn more

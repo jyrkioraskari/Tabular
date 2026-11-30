@@ -4,7 +4,6 @@
  */
 import { useCallback, useRef, useState } from 'react';
 import tabularFileIcon from '../assets/tabular-file-icon.png';
-import NodeHandle from './NodeHandle';
 import NodeInfoButton from './NodeInfoButton';
 
 const supportedFileName = /\.(csv|tsv|txt|xls|xlsx|xlsm|xlsb|ods|html|htm)$/i;
@@ -18,6 +17,7 @@ export default function TabularFileNode({
   onTransposeChange,
   onRdfConversionChange,
 }) {
+  const german = data.language === 'de';
   const fileInputRef = useRef(null);
   const fileDragDepthRef = useRef(0);
   const [isLoading, setIsLoading] = useState(false);
@@ -116,15 +116,14 @@ export default function TabularFileNode({
       onDragLeave={handleFileDragLeave}
       onDrop={handleFileDrop}
     >
-      <NodeHandle type="target" />
       <div className="tabular-file-node__header">
         <img src={tabularFileIcon} alt="" className="tabular-file-node__icon" />
         <p className="tabular-file-node__title">{data.label}</p>
       </div>
       <button type="button" className="tabular-file-node__button" onClick={openFilePicker}>
-        {isLoading ? 'Reading...' : 'Select tabular file'}
+        {isLoading ? (german ? 'Wird gelesen…' : 'Reading...') : (german ? 'Tabellendatei auswählen' : 'Select tabular file')}
       </button>
-      <p className="tabular-file-node__drop-hint">or drop a CSV or spreadsheet here</p>
+      <p className="tabular-file-node__drop-hint">{german ? 'oder CSV- bzw. Tabellendatei hier ablegen' : 'or drop a CSV or spreadsheet here'}</p>
       {data.fileName ? (
         <label className="tabular-file-node__header-option nodrag">
           <input
@@ -132,18 +131,18 @@ export default function TabularFileNode({
             checked={data.hasHeader === true}
             onChange={(event) => onHasHeaderChange(id, event.target.checked)}
           />
-          Table has column headers
+          {german ? 'Tabelle hat Spaltenüberschriften' : 'Table has column headers'}
         </label>
       ) : null}
       <details className="tabular-file-node__advanced nodrag">
-        <summary>Advanced options</summary>
+        <summary>{german ? 'Erweiterte Optionen' : 'Advanced options'}</summary>
         <label className="tabular-file-node__header-option nodrag">
           <input
             type="checkbox"
             checked={data.transpose === true}
             onChange={(event) => onTransposeChange(id, event.target.checked)}
           />
-          Rotate rows into columns (stop at empty row or column-count change)
+          {german ? 'Zeilen in Spalten umwandeln (bis zur ersten leeren Zeile oder geänderten Spaltenzahl)' : 'Rotate rows into columns (stop at empty row or column-count change)'}
         </label>
       </details>
       <input
@@ -156,7 +155,7 @@ export default function TabularFileNode({
       {data.fileName ? (
         <p className="tabular-file-node__meta">{data.fileName}</p>
       ) : (
-        <p className="tabular-file-node__meta">No tabular file loaded</p>
+        <p className="tabular-file-node__meta">{german ? 'Keine Tabellendatei geladen' : 'No tabular file loaded'}</p>
       )}
       {data.rdfConversionState === 'queued' || data.rdfConversionState === 'running' ? (
         <div className="tabular-file-node__conversion" role="status" aria-live="polite">
@@ -175,10 +174,6 @@ export default function TabularFileNode({
       ) : null}
       {error ? <p className="tabular-file-node__meta">{error}</p> : null}
       <NodeInfoButton nodeType="tabularFile" language={data.language} />
-      <NodeHandle
-        type="source"
-        connectsTo={['Preview Tabular Data', 'Column Descriptions', 'RO-Crate']}
-      />
     </div>
   );
 }

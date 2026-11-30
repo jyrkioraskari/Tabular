@@ -9,7 +9,6 @@ import { useCallback } from 'react';
 import pythonLogo from '../assets/python-logo.svg';
 import { DEFAULT_PYTHON_NODE_CODE } from '../services/pythonNodeClient.js';
 import { downloadJsonFile } from '../services/nodeExchange.js';
-import NodeHandle from './NodeHandle';
 import NodeInfoButton from './NodeInfoButton';
 
 const PYTHON_INPUT_ACCEPTS = [
@@ -43,7 +42,6 @@ export default function PythonNode({ data, selected, onCodeChange, onRun, onTrus
 
   return (
     <div className={`python-node${selected ? ' selected' : ''}`}>
-      <NodeHandle type="target" accepts={PYTHON_INPUT_ACCEPTS} />
       <div className="python-node__header">
         <img src={pythonLogo} alt="" className="python-node__icon" />
         <p className="python-node__title">{data.label}</p>

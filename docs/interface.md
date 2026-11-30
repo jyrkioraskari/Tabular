@@ -1,99 +1,53 @@
 # Use the visual workflow
 
-## Outcome
-
-You will be able to add nodes, identify compatible connections, and read the
-flow.
+Tabular opens with a Coscine workflow on the Flow editor. Use the toolbar to
+start an empty workflow, load workflow JSON, save workflow JSON, switch between
+English and German, or load an RO-Crate or Coscine template.
 
 ## Add and connect nodes
 
-Choose **Add** followed by a node name in the sidebar to place it near the
-center of the visible canvas. You can also drag a node button to a specific
-position. Entries in **My nodes** work the same way. Each node has:
+Filter the left palette by node name. Choose **Add** to place a node on the
+canvas, or drag the palette button onto a specific position. Drag a node by its
+header to move it. Select a node to reveal **Delete node** and, when a
+compatible destination exists, **Connect to** in the palette.
 
-- an input handle on the left;
-- an output handle on the right; and
-- an `i` button for task-specific help.
+You can also drag from a source handle on the right to a destination handle on
+the left. Tabular checks whether that connection is supported. Connection
+labels describe the data passed through the workflow.
 
-Hover over an input handle to see which upstream node types it accepts. Drag
-from a source's output to a compatible input to connect them. Nodes with no
-supported incoming connections do not display an input handle. Output handles
-similarly list compatible downstream nodes and are hidden when no node
-connection is supported.
+Dragging a terminology concept or unit into a Column Descriptions field copies
+a value into that field. Connecting **Terminology Service** or **Units** to
+Column Descriptions also enables search suggestions.
 
-Dragging a terminology concept or unit into a Column Descriptions field is a
-value copy, not a node connection. Connecting **Terminology Service** or
-**Units** to a Column Descriptions node additionally enables type-to-search
-suggestions in its description and unit fields.
+## Save and load a workflow
 
-The **Python script** node accepts a connection from any node and runs a
-`run(inputs, data)` function you write, on the local machine. See
-[Python nodes](python-nodes.md).
+**Export workflow** saves the canvas as a JSON file containing node settings
+and entered text. It excludes loaded spreadsheet bytes. **Import workflow**
+adds nodes and supported connections from a JSON file to the current canvas;
+unknown node types and unsupported connections are skipped with a notice.
+Imported Python code stays untrusted until you enable it on its node.
 
-Connection labels explain what moves through the workflow, such as **file**,
-**column description**, **unit**, or **metadata**. Animated blue lines are
-active data paths. A red dashed metadata-profile line is inactive because a
-connected Coscine resource currently controls that form.
+## Navigate the canvas
 
-## Share workflows and reuse nodes
-
-The sidebar's **Share and reuse** section exports the canvas as a plain JSON
-file: **Export workflow as JSON** saves the whole canvas, and **Export
-selection as JSON** saves only the selected nodes and the connections between
-them (a single selected node exports as a reusable node). The exported file
-contains node settings and any text you entered; it never contains the loaded
-spreadsheet data. **Import JSON…** adds such a file back onto the canvas: node
-ids are regenerated, unknown node types and unsupported connections are
-skipped with a notice, and the usual data propagation runs afterwards.
-
-The **My nodes** section below the palette stores configured nodes in this
-browser's local storage. With exactly one node selected, **Save selected node
-to My nodes** stores it under its label. Drag a saved entry onto the canvas to
-recreate the node with its saved settings (the interface language is synced to
-the current one). Hover an entry and choose × to remove it.
-
-## Follow the next-steps checklist
-
-The checklist at the top of the canvas tracks the whole workflow: load a file,
-describe the columns, complete the metadata form, prepare the RO-Crate, and
-deposit it in Coscine when a Coscine node is present. The first unfinished step
-is highlighted as the current action, and each step shows its progress, such as
-**3 of 7 columns described**.
-
-Choose a step to move the canvas to the node it refers to. Choosing an
-unfinished step also marks it as done, for example when a step does not apply
-to your task; choose it again to clear the mark. Steps complete on their own
-once the workflow satisfies them. The checklist never changes the workflow
-data; it only tracks progress.
-
-## Arrange and inspect the canvas
-
-- The starting workflow and each selected workflow are centered and fit into the canvas.
-- Drag a node to move it.
 - Drag empty canvas space to pan.
-- Scroll or use the lower-left controls to zoom.
-- Select a node or connection and press <kbd>Delete</kbd> or
-  <kbd>Backspace</kbd> to remove it.
-- Use the upper-right language buttons for English or German interface and
-  vocabulary labels.
+- Scroll or use the canvas controls to zoom.
+- Select a node and press <kbd>Delete</kbd> or <kbd>Backspace</kbd> to remove it.
+  Typing in a field does not delete the node.
+- Use **Connect to** and **Connect nodes** for keyboard access to connections.
+- Choose **New workflow** to clear the canvas.
 
-Some connections are protected while required by the workflow. In particular,
-Coscine's profile and direct metadata connections cannot be removed while it
-remains connected to an RO-Crate. Tabular explains how to unlock them if
-removal is attempted.
+Some connections are protected while required by the workflow. Tabular displays
+a notice when a protected connection cannot be removed.
 
-## Design a workflow for the task
+## Choose the nodes you need
 
-Begin with the smallest path that produces the intended result, then add
-services only where they help:
-
-- preview when the source needs inspection;
-- terminology and QUDT when fields need semantic detail;
-- Metadata Profile Search when a particular application profile is useful;
-- Coscine when preparing a repository deposit; and
-- optional CSVW row conversion when RDF data is required.
+Start with the shortest path that produces your result. Add **Preview Tabular
+Data** for inspection, **Terminology Service** and QUDT nodes for semantic
+details, **Metadata Profile Search** for a specific application profile, and
+**Coscine** when preparing a repository deposit. The **Python script** node
+can process connected node data on the local server; see [Python
+nodes](python-nodes.md).
 
 ---
 
 [Documentation guide](README.md) · [Quick start](../README.md)
-

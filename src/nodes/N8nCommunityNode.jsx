@@ -1,7 +1,6 @@
 import { useCallback } from 'react';
 import { downloadJsonFile } from '../services/nodeExchange.js';
 import n8nCommunityIcon from '../assets/n8n-community.svg';
-import NodeHandle from './NodeHandle';
 import NodeInfoButton from './NodeInfoButton';
 
 const INPUTS = [
@@ -28,7 +27,6 @@ export default function N8nCommunityNode({ id, data, selected, onConfigChange, o
 
   return (
     <div className={`n8n-community-node${selected ? ' selected' : ''}`}>
-      <NodeHandle type="target" accepts={INPUTS} />
       <div className="n8n-community-node__header">
         <img className="n8n-community-node__mark" src={n8nCommunityIcon} alt="" />
         <div>
@@ -87,7 +85,6 @@ export default function N8nCommunityNode({ id, data, selected, onConfigChange, o
       {data.n8nError ? <p className="n8n-community-node__error" role="alert">{data.n8nError}</p> : null}
       {hasOutput ? <pre className="n8n-community-node__output">{preview.length > 4000 ? `${preview.slice(0, 4000)}…` : preview}</pre> : null}
       <NodeInfoButton nodeType="n8nCommunity" language={data.language} />
-      <NodeHandle type="source" connectsTo={['n8n community node', 'Python script']} />
     </div>
   );
 }

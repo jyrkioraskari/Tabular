@@ -3,7 +3,6 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { searchTerminologyTerms } from '../services/terminologyApi';
-import NodeHandle from './NodeHandle';
 import NodeInfoButton from './NodeInfoButton';
 
 export const TERMINOLOGY_LOGO_URL =
@@ -21,6 +20,7 @@ export default function TerminologyNode({ id, data, selected }) {
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const language = data.language ?? 'en';
+  const german = language === 'de';
 
   const runSearch = useCallback(async (query) => {
     const trimmedQuery = query.trim();
@@ -30,7 +30,7 @@ export default function TerminologyNode({ id, data, selected }) {
     if (!trimmedQuery) {
       setTerms([]);
       setSelectedTermIri('');
-      setStatus('Enter a term to search.');
+      setStatus(german ? 'Suchbegriff eingeben.' : 'Enter a term to search.');
       setError('');
       setIsLoading(false);
       return;
@@ -40,7 +40,7 @@ export default function TerminologyNode({ id, data, selected }) {
     abortControllerRef.current = abortController;
     setIsLoading(true);
     setError('');
-    setStatus('Searching terminology...');
+    setStatus(german ? 'Terminologie wird durchsucht…' : 'Searching terminology...');
 
     try {
       const result = await searchTerminologyTerms({
@@ -56,10 +56,10 @@ export default function TerminologyNode({ id, data, selected }) {
       );
       setStatus(
         result.total > result.terms.length
-          ? `Showing ${result.terms.length} of ${result.total} matches.`
+          ? (german ? `${result.terms.length} von ${result.total} Treffern angezeigt.` : `Showing ${result.terms.length} of ${result.total} matches.`)
           : result.terms.length === 1
-            ? '1 terminology match found.'
-            : `${result.terms.length} terminology matches found.`,
+            ? (german ? '1 Begriff gefunden.' : '1 terminology match found.')
+            : (german ? `${result.terms.length} Begriffe gefunden.` : `${result.terms.length} terminology matches found.`),
       );
     } catch (searchError) {
       if (searchError?.name === 'AbortError') {
@@ -69,14 +69,14 @@ export default function TerminologyNode({ id, data, selected }) {
       setTerms([]);
       setSelectedTermIri('');
       setStatus('');
-      setError(searchError?.message || 'Unable to search the Terminology Service.');
+      setError(searchError?.message || (german ? 'Der Terminologiedienst konnte nicht durchsucht werden.' : 'Unable to search the Terminology Service.'));
     } finally {
       if (abortControllerRef.current === abortController) {
         abortControllerRef.current = null;
         setIsLoading(false);
       }
     }
-  }, [data.limit, language]);
+  }, [data.limit, language, german]);
 
   const handleSubmit = useCallback((event) => {
     event.preventDefault();
@@ -90,7 +90,7 @@ export default function TerminologyNode({ id, data, selected }) {
       abortControllerRef.current?.abort();
       setTerms([]);
       setSelectedTermIri('');
-      setStatus('Enter a term to search.');
+      setStatus(german ? 'Suchbegriff eingeben.' : 'Enter a term to search.');
       setError('');
       setIsLoading(false);
       return undefined;
@@ -109,7 +109,6 @@ export default function TerminologyNode({ id, data, selected }) {
 
   return (
     <div className={`terminology-node${selected ? ' selected' : ''}`}>
-      <NodeHandle type="target" />
       <div className="terminology-node__header">
         <img src={TERMINOLOGY_LOGO_URL} alt="" className="terminology-node__icon" />
         <p className="terminology-node__title">{data.label}</p>
@@ -117,7 +116,7 @@ export default function TerminologyNode({ id, data, selected }) {
 
       <form className="terminology-node__form nodrag nopan" onSubmit={handleSubmit}>
         <label className="terminology-node__label" htmlFor={`terminology-search-${id}`}>
-          Search concepts
+          {german ? 'Begriffe suchen' : 'Search concepts'}
         </label>
         <div className="terminology-node__controls">
           <input
@@ -126,10 +125,10 @@ export default function TerminologyNode({ id, data, selected }) {
             className="terminology-node__input"
             value={searchText}
             onChange={(event) => setSearchText(event.target.value)}
-            placeholder="e.g. stress"
+            placeholder={german ? 'z. B. Spannung' : 'e.g. stress'}
           />
           <button type="submit" className="terminology-node__button" disabled={isLoading}>
-            {isLoading ? 'Searching...' : 'Search'}
+            {isLoading ? (german ? 'Suche läuft…' : 'Searching...') : (german ? 'Suchen' : 'Search')}
           </button>
         </div>
       </form>
@@ -160,7 +159,7 @@ export default function TerminologyNode({ id, data, selected }) {
                     }}
                   >
                     <span className="terminology-node__result-heading">
-                      <span>{term.label || 'Unnamed concept'}</span>
+                      <span>{term.label || (german ? 'Unbenannter Begriff' : 'Unnamed concept')}</span>
                       <span className="terminology-node__ontology">{ontologyLabel}</span>
                     </span>
                     {term.definition ? (
@@ -175,19 +174,18 @@ export default function TerminologyNode({ id, data, selected }) {
                     rel="noreferrer"
                     onPointerDown={(event) => event.stopPropagation()}
                   >
-                    Open concept
+                    {german ? 'Begriff öffnen' : 'Open concept'}
                   </a>
                 </li>
               );
             })}
           </ul>
         ) : (
-          <p>No terminology concepts listed yet.</p>
+          <p>{german ? 'Noch keine Begriffe aufgelistet.' : 'No terminology concepts listed yet.'}</p>
         )}
       </div>
 
       <NodeInfoButton nodeType="terminology" language={data.language} />
-      <NodeHandle type="source" connectsTo={['Column Descriptions']} />
     </div>
   );
 }

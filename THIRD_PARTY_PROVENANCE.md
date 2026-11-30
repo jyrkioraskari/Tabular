@@ -11,6 +11,19 @@ invented. See `THIRD_PARTY_LICENSES.md` for credits carried in desktop builds.
 | [Coscine frontend](https://git.rwth-aachen.de/coscine/frontend/apps/ui/) | Revision unknown; `src/assets/svg/coscine_rgb.svg` upstream | `src/assets/coscine_rgb.svg` | Coscine icon; RWTH Aachen University copyright and MIT notice in `THIRD_PARTY_LICENSES.md`. |
 | [Openclipart Matt icons](https://openclipart.org/) | Revision unknown; spreadsheet icon from the Matt icon theme by sixsixfive | `src/assets/matt-icons_text-x-office-generic-spreadsheet.svg` | Spreadsheet icon; original CC0 source header remains in the SVG and is noted in `THIRD_PARTY_LICENSES.md`. |
 | [Openclipart form icon](https://openclipart.org/detail/26952/architetto----formulario-by-anonymous) | OCAL 0.18; “Architetto -- Formulario” | `src/assets/Architetto_--_Formulario.svg` | Form icon; original metadata credits Francesco Rollandin and the listed creator, Anonymous. The source metadata remains in the SVG and is noted in `THIRD_PARTY_LICENSES.md`. |
+| [SHACL Graph Editor](https://github.com/ULB-Darmstadt/shacl-graph-editor) | `bb9d8707cc043a13e972e249a2ee5c1157985c57`; `src/app/AppShell.vue`, `src/shared/styles/global.scss`, `src/presentation/views/EditorView.vue`, `src/presentation/features/editor/components/EditorProfileSidebar.vue`, `src/presentation/features/editor/components/graph/ShapeNode.vue` | Historical adaptation in `src/styles.css`; former classic canvas in `src/App.jsx` was removed | The current node styling retains the card treatment derived from the initial visual design adaptation. Tabular's CSS was written for this app; no upstream Vue component or application logic was copied. ULB Darmstadt MIT notice remains in `THIRD_PARTY_LICENSES.md`, included in desktop and web builds. |
+
+The Vue editor uses published Vue, Vue Flow, PrimeVue 4, and PrimeUIX themes
+packages. Their versioned copyright notices and MIT permission text are in
+`THIRD_PARTY_LICENSES.md`, which Vite also emits into `dist/` for web builds.
+No upstream component source was copied into Tabular.
+
+Visual references for the current palette: [NFDI4ING](https://nfdi4ing.de/),
+[AEC in NFDI4ING](https://aec.nfdi4ing.de/), and
+[NFDI4Objects](https://www.nfdi4objects.net/). Tabular uses its own CSS in
+`src/styles.css` and `src/vue/styles.css`; no CSS, HTML, or image from these
+sites was copied. The existing `src/assets/nfdi4ing_24.svg` logo is reused in
+the Vue editor; its distribution terms remain part of the asset review below.
 
 ## Source records requiring maintainer review
 

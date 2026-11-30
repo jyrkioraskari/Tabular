@@ -6,7 +6,6 @@ import {
   uploadROCrateToCoscine,
 } from '../services/coscineApi';
 import { configuredDatasetLicense, createROCratePackage } from '../services/roCrateExport';
-import NodeHandle from './NodeHandle';
 import NodeInfoButton from './NodeInfoButton';
 
 const coscineTokenStorageKey = 'tabular-rdm.coscine-api-token.v1';
@@ -70,9 +69,9 @@ export default function CoscineNode({
       }
       setTokenStorageError('');
     } catch {
-      setTokenStorageError('The token could not be saved in this browser.');
+      setTokenStorageError(tokenHelpIsGerman ? 'Das Token konnte in diesem Browser nicht gespeichert werden.' : 'The token could not be saved in this browser.');
     }
-  }, [apiToken, rememberApiToken]);
+  }, [apiToken, rememberApiToken, tokenHelpIsGerman]);
 
   const handleRememberApiTokenChange = useCallback(
     (event) => {
@@ -90,14 +89,14 @@ export default function CoscineNode({
         nextRememberState = !shouldRemember;
         setTokenStorageError(
           shouldRemember
-            ? 'The token could not be saved in this browser.'
-            : 'The stored token could not be removed from this browser.',
+            ? (tokenHelpIsGerman ? 'Das Token konnte in diesem Browser nicht gespeichert werden.' : 'The token could not be saved in this browser.')
+            : (tokenHelpIsGerman ? 'Das gespeicherte Token konnte nicht aus diesem Browser entfernt werden.' : 'The stored token could not be removed from this browser.'),
         );
       }
 
       setRememberApiToken(nextRememberState);
     },
-    [apiToken],
+    [apiToken, tokenHelpIsGerman],
   );
 
   const loadResources = useCallback(async (token) => {
@@ -105,7 +104,7 @@ export default function CoscineNode({
     resourceRequestIdRef.current = requestId;
     setIsLoadingResources(true);
     setError('');
-    setStatus('Loading resources...');
+    setStatus(tokenHelpIsGerman ? 'Ressourcen werden geladen…' : 'Loading resources...');
 
     try {
       const resourceOptions = await fetchCoscineResourceOptions(token);
@@ -138,22 +137,22 @@ export default function CoscineNode({
       });
       setStatus(
         options.length > 0
-          ? `Loaded ${options.length} resource${options.length === 1 ? '' : 's'}.`
-          : 'No writable resources found for this token.',
+          ? (tokenHelpIsGerman ? `${options.length} ${options.length === 1 ? 'Ressource geladen.' : 'Ressourcen geladen.'}` : `Loaded ${options.length} resource${options.length === 1 ? '' : 's'}.`)
+          : (tokenHelpIsGerman ? 'Für dieses Token wurden keine beschreibbaren Ressourcen gefunden.' : 'No writable resources found for this token.'),
       );
     } catch (loadError) {
       if (resourceRequestIdRef.current !== requestId) {
         return;
       }
 
-      setError(loadError.message || 'Could not load Coscine resources.');
+      setError(loadError.message || (tokenHelpIsGerman ? 'Coscine-Ressourcen konnten nicht geladen werden.' : 'Could not load Coscine resources.'));
       setStatus('');
     } finally {
       if (resourceRequestIdRef.current === requestId) {
         setIsLoadingResources(false);
       }
     }
-  }, [data.preselectedResourceKey]);
+  }, [data.preselectedResourceKey, tokenHelpIsGerman]);
 
   useEffect(() => {
     resourceRequestIdRef.current += 1;
@@ -165,19 +164,19 @@ export default function CoscineNode({
 
     if (!token) {
       setError('');
-      setStatus('Enter an API token to load resources automatically.');
+      setStatus(tokenHelpIsGerman ? 'API-Token eingeben, um Ressourcen automatisch zu laden.' : 'Enter an API token to load resources automatically.');
       return undefined;
     }
 
     setError('');
-    setStatus('API token detected. Loading resources...');
+    setStatus(tokenHelpIsGerman ? 'API-Token erkannt. Ressourcen werden geladen…' : 'API token detected. Loading resources...');
     const timeoutId = window.setTimeout(() => loadResources(token), 500);
 
     return () => {
       window.clearTimeout(timeoutId);
       resourceRequestIdRef.current += 1;
     };
-  }, [apiToken, loadResources]);
+  }, [apiToken, loadResources, tokenHelpIsGerman]);
 
   useEffect(() => {
     if (!selectedResource || !apiToken.trim()) {
@@ -188,7 +187,7 @@ export default function CoscineNode({
     let isActive = true;
     setIsLoadingProfile(true);
     setError('');
-    setStatus('Loading Coscine form...');
+    setStatus(tokenHelpIsGerman ? 'Coscine-Formular wird geladen…' : 'Loading Coscine form...');
 
     fetchCoscineApplicationProfileDefinition(
       apiToken,
@@ -214,7 +213,7 @@ export default function CoscineNode({
         }
 
         onApplicationProfileLoaded?.(id, null);
-        setError(profileError.message || 'Could not load the Coscine form.');
+        setError(profileError.message || (tokenHelpIsGerman ? 'Das Coscine-Formular konnte nicht geladen werden.' : 'Could not load the Coscine form.'));
         setStatus('');
       })
       .finally(() => {
@@ -226,7 +225,7 @@ export default function CoscineNode({
     return () => {
       isActive = false;
     };
-  }, [apiToken, id, onApplicationProfileLoaded, selectedResource]);
+  }, [apiToken, id, onApplicationProfileLoaded, selectedResource, tokenHelpIsGerman]);
 
   useEffect(() => {
     // A previously completed upload no longer matches this token/resource pair.
@@ -288,7 +287,6 @@ export default function CoscineNode({
 
   return (
     <div className={`coscine-node${selected ? ' selected' : ''}`}>
-      <NodeHandle type="target" accepts={['RO-Crate', 'Metadata Form']} />
       <div className="coscine-node__header">
         <img src={coscineLogo} alt="" className="coscine-node__icon" />
         <p className="coscine-node__title">{data.label}</p>
@@ -325,21 +323,21 @@ export default function CoscineNode({
           checked={rememberApiToken}
           onChange={handleRememberApiTokenChange}
         />
-        Remember token in this browser
+        {tokenHelpIsGerman ? 'Token in diesem Browser merken' : 'Remember token in this browser'}
       </label>
       </form>
       {tokenStorageError ? (
         <p className="coscine-node__storage-error">{tokenStorageError}</p>
       ) : null}
       <label className="coscine-node__label">
-        Resource
+        {tokenHelpIsGerman ? 'Ressource' : 'Resource'}
         <select
           className="coscine-node__select nodrag"
           value={selectedResourceKey}
           disabled={isLoadingResources || resources.length === 0}
           onChange={(event) => setSelectedResourceKey(event.target.value)}
         >
-          <option value="">Select a resource</option>
+          <option value="">{tokenHelpIsGerman ? 'Ressource auswählen' : 'Select a resource'}</option>
           {resources.map((resource) => (
             <option key={resource.key} value={resource.key}>
               {resource.projectName} / {resource.resourceName}
@@ -354,23 +352,22 @@ export default function CoscineNode({
         disabled={uploadDisabled}
         onClick={handleUpload}
       >
-        {isUploading ? 'Uploading...' : 'Upload RO-Crate'}
+        {isUploading ? (tokenHelpIsGerman ? 'Wird hochgeladen…' : 'Uploading...') : (tokenHelpIsGerman ? 'RO-Crate hochladen' : 'Upload RO-Crate')}
       </button>
       <p className="coscine-node__status">
         {status ||
           (isLoadingProfile
-            ? 'Loading Coscine form...'
+            ? (tokenHelpIsGerman ? 'Coscine-Formular wird geladen…' : 'Loading Coscine form...')
             : canBuildCrate
               ? !datasetLicense
-                ? 'Choose a dataset licence in the RO-Crate node before uploading.'
+                ? (tokenHelpIsGerman ? 'Vor dem Hochladen eine Datenlizenz im RO-Crate-Schritt auswählen.' : 'Choose a dataset licence in the RO-Crate node before uploading.')
                 : hasUploadMetadata
-                  ? 'Ready to upload the RO-Crate resource.'
-                  : 'Save Coscine metadata before uploading.'
-            : 'Connect an RO-Crate node to upload.')}
+                  ? (tokenHelpIsGerman ? 'RO-Crate-Ressource kann hochgeladen werden.' : 'Ready to upload the RO-Crate resource.')
+                  : (tokenHelpIsGerman ? 'Vor dem Hochladen Coscine-Metadaten speichern.' : 'Save Coscine metadata before uploading.')
+            : (tokenHelpIsGerman ? 'Zum Hochladen einen RO-Crate-Schritt verbinden.' : 'Connect an RO-Crate node to upload.'))}
       </p>
       {error ? <p className="coscine-node__error">{error}</p> : null}
       <NodeInfoButton nodeType="coscine" language={data.language} />
-      <NodeHandle type="source" connectsTo={['Metadata Form']} />
     </div>
   );
 }

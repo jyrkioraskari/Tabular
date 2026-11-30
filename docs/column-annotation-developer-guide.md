@@ -22,13 +22,13 @@ To exercise the server proxy and group memory, start the built application with 
 
 ## Follow one column through the code
 
-1. `src/App.jsx` passes the active workbook, sheet, headers, Terminology Service connection, and QUDT quantity kind to `ColumnDescriptionNode.jsx`. It also receives every field commit and updates RDF with `columnDescriptionRdf.js`.
+1. `src/vue/workflowController.js` passes the active workbook, sheet, headers, Terminology Service connection, and QUDT quantity kind to `src/vue/ColumnDescriptionNode.vue`. It also receives every field commit and updates RDF with `columnDescriptionRdf.js`.
 2. `columnAnnotationQuery.js` builds the query from the researcher's description, header, sheet, neighboring headers, and associated notes. Measurement rows are not included.
 3. `useColumnAnnotationSuggestions.js` starts requests after a short delay. It cancels obsolete requests and tags each result with an input fingerprint so a late result cannot apply to a new workbook, sheet, or edited column.
 4. `annotationSuggestions.js` searches the Terminology Service across all vocabularies. `annotationReranker.js` reranks the shortlist and validates temporary IDs before resolving URIs. A bounded vocabulary snapshot remains available for explicit ontology ID calls such as evaluation.
 5. `annotationUnits.js` resolves only units explicitly present in associated source text against QUDT. `annotationMemory.js` ranks previously applied choices from the browser or group memory.
-6. `ColumnDescriptionNode.jsx` opens the selected column's comparison beside the editor. `ColumnAnnotationReview.jsx` shows source values, glossary candidates, and the current decision. It never commits a suggestion on its own.
-7. `useColumnAnnotationMemory.js` is the commit path for accepted, manual, and dragged annotations. `ColumnAnnotationMemoryControls.jsx` manages opt-in browser storage.
+6. `ColumnDescriptionNode.vue` opens the selected column's comparison beside the editor. `ColumnAnnotationReview.vue` shows source values, glossary candidates, and the current decision. It never commits a suggestion on its own.
+7. `useColumnAnnotationMemory.js` is the commit path for accepted, manual, and dragged annotations. `ColumnAnnotationMemoryControls.vue` manages opt-in browser storage.
 
 ## Acceptance policy
 
@@ -49,6 +49,6 @@ The old selector remains available for evaluation of prior behavior. Its thresho
 | Different automatic threshold | `annotationAutoApply.js` | Compare labelled retrieval recall, Hit@3, abstention, and auto-application precision before changing it. |
 | Additional unit evidence | `annotationUnits.js` | Accept only a source reliably associated with the column; test ambiguous symbols and language. |
 | Another memory source | `useColumnAnnotationMemory.js` and `annotationMemory.js` | Preserve opt-in behavior, URI identity, ambiguity handling across vocabularies, and conflicting unit checks. |
-| New review control | `ColumnAnnotationReview.jsx` | Call the existing commit handlers so RDF export and memory see the same URI. |
+| New review control | `ColumnAnnotationReview.vue` | Call the existing commit handlers so RDF export and memory see the same URI. |
 
 The pure services accept injected lookup or model functions where practical. Add focused service tests in `tests/`; use the full build and test commands above before changing the UI. For labelled semantic evaluation, run `node scripts/evaluateAnnotations.mjs labelled-columns.json VOCABULARY_ID` against the configured application server. The report separates retrieval misses from reranking and abstention, and reports automatic application rate and precision for meanings. Unit auto-application needs a separate labelled unit set.

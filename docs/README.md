@@ -17,6 +17,7 @@ specific part of the workflow.
 | use an n8n community node on the canvas | [n8n community nodes](n8n-community-nodes.md) |
 | solve a problem or check data safety | [Troubleshooting and safe use](troubleshooting.md) |
 | run, build, or release the software | [Development and releases](development.md) |
+| use the Flow editor | [Flow editor](flow-editor.md) |
 | understand or extend column annotation code | [Column annotation developer guide](column-annotation-developer-guide.md) |
 
 ## A useful mental model

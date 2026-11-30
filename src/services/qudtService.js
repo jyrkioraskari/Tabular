@@ -1,6 +1,6 @@
 /**
  * QUDT vocabulary service for QuantityKindNode and UnitNode. It fetches Turtle
- * vocabularies, parses them into N3 stores, caches the stores, and returns
+ * vocabularies, parses them into N3 stores, caches the stores and sorted rows, and returns
  * normalized rows for UI filtering and drag-and-drop unit assignment.
  */
 import { DataFactory, Parser, Store } from 'n3';
@@ -58,6 +58,9 @@ const QUDT_SYMBOL = namedNode('http://qudt.org/schema/qudt/symbol');
 
 let quantityKindStoreRequest;
 let unitStoreRequest;
+let quantityKindRowsRequest;
+let unitRowsRequest;
+const labelCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 
 /**
  * Browser builds use the local /qudt proxy from server.js to avoid CORS issues.
@@ -74,10 +77,7 @@ function getQudtFetchUrl(url) {
 }
 
 function compareLabels(left, right) {
-  return left.label.localeCompare(right.label, undefined, {
-    numeric: true,
-    sensitivity: 'base',
-  });
+  return labelCollator.compare(left.label, right.label);
 }
 
 function parseTurtle(turtle, baseIRI) {
@@ -236,11 +236,7 @@ function buildApplicableUnitRows(store, quantityKindLabel, quantityKindLanguage)
   }
 
   return [...rowsByKey.values()].sort((left, right) =>
-    left.unitLabel.localeCompare(right.unitLabel, undefined, {
-      numeric: true,
-      sensitivity: 'base',
-    }),
-  );
+    labelCollator.compare(left.unitLabel, right.unitLabel));
 }
 
 function buildQuantityRows(store) {
@@ -274,8 +270,12 @@ function buildQuantityRows(store) {
  * Returns QUDT quantity kinds for the Quantity Kinds node.
  */
 export async function queryQuantityKinds({ limit, offset = 0, signal } = {}) {
-  const store = await fetchQuantityKindStore({ signal });
-  const rows = buildQuantityKindRows(store).sort(compareLabels);
+  if (!quantityKindRowsRequest) {
+    quantityKindRowsRequest = fetchQuantityKindStore()
+      .then((store) => buildQuantityKindRows(store).sort(compareLabels))
+      .catch((error) => { quantityKindRowsRequest = undefined; throw error; });
+  }
+  const rows = await withAbort(quantityKindRowsRequest, signal);
 
   return typeof limit === 'number' ? rows.slice(offset, offset + limit) : rows.slice(offset);
 }
@@ -284,8 +284,12 @@ export async function queryQuantityKinds({ limit, offset = 0, signal } = {}) {
  * Returns QUDT units for the Units node.
  */
 export async function queryUnits({ limit, offset = 0, signal } = {}) {
-  const store = await fetchUnitStore({ signal });
-  const rows = buildQuantityRows(store);
+  if (!unitRowsRequest) {
+    unitRowsRequest = fetchUnitStore()
+      .then(buildQuantityRows)
+      .catch((error) => { unitRowsRequest = undefined; throw error; });
+  }
+  const rows = await withAbort(unitRowsRequest, signal);
 
   return typeof limit === 'number' ? rows.slice(offset, offset + limit) : rows.slice(offset);
 }

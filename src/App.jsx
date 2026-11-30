@@ -1,17 +1,10 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   addEdge,
   applyEdgeChanges,
-  Background,
-  Controls,
-  MiniMap,
-  ReactFlow,
   useEdgesState,
-  useNodesInitialized,
   useNodesState,
-  useReactFlow,
 } from '@xyflow/react';
-import '@xyflow/react/dist/style.css';
 import TabularFileNode from './nodes/TabularFileNode';
 import PreviewTabularDataNode from './nodes/PreviewTabularDataNode';
 import ColumnDescriptionNode from './nodes/ColumnDescriptionNode';
@@ -43,7 +36,6 @@ import {
 import { serializeTabularDataInWorker } from './services/tabularDataRdfService';
 import { parseTabularWorkbook } from './services/tabularWorkbook';
 import { collectN8nInputs, runN8nNode } from './services/n8nNodeClient';
-import { configuredDatasetLicense } from './services/roCrateExport';
 import tabularFileIcon from './assets/tabular-file-icon.png';
 import spreadsheetIcon from './assets/matt-icons_text-x-office-generic-spreadsheet.svg';
 import tabularSchemaIcon from './assets/tabular_schema.png';
@@ -52,8 +44,6 @@ import aimsIcon from './assets/aims.png';
 import roCrateLogo from './assets/RO-Crate.png';
 import qudtAvatar from './assets/qudt-avatar.jpg';
 import coscineLogo from './assets/coscine_rgb.svg';
-import rwthCaadLogo from './assets/rwth_caad_en_schwarz_grau_rgb.svg';
-import nfdi4ingLogo from './assets/nfdi4ing_24.svg';
 
 const nodeHandlers = {
   onTabularLoaded: undefined,
@@ -154,7 +144,7 @@ function N8nCommunityNodeType(props) {
     inputs={nodeHandlers.getN8nInputs?.(props.id) ?? {}} />;
 }
 
-const nodeTypes = {
+export const nodeTypes = {
   tabularFile: TabularFileNodeType,
   previewTabular: PreviewTabularDataNode,
   columnDescription: ColumnDescriptionNodeType,
@@ -550,94 +540,6 @@ const nodeTemplates = [
   { type: 'n8nCommunity', label: 'n8n community node', icon: n8nCommunityIcon },
 ];
 
-const globalLanguageOptions = [
-  {
-    value: 'en',
-    label: 'English',
-    iconSrc: 'https://unpkg.com/language-icons/icons/en.svg',
-  },
-  {
-    value: 'de',
-    label: 'Deutsch',
-    iconSrc: 'https://unpkg.com/language-icons/icons/de.svg',
-  },
-];
-
-const appText = {
-  en: {
-    sidebarHeading: 'Tabular Data Management',
-    nodesHeading: 'Nodes',
-    addNodeLabel: (label) => `Add ${label}`,
-    templatesHeading: 'Workflow templates',
-    templatesIntro: 'Choose a starting workflow. This replaces the current canvas.',
-    workflowSharingLabel: 'Workflow sharing',
-    exportWorkflow: 'Export workflow as JSON',
-    exportPrivacyNote:
-      'The exported file contains node settings and any text you entered; it does not contain the loaded spreadsheet data.',
-    importFile: 'Import JSON…',
-    coscineTemplate: 'Coscine workflow',
-    coscineTemplateDescription: 'Prepare an RO-Crate and deposit it with Coscine metadata.',
-    roCrateTemplate: 'RO-Crate workflow',
-    roCrateTemplateDescription: 'Use Metadata Profile Search and package the result locally.',
-    checklist: {
-      heading: 'Next steps',
-      file: 'Load file',
-      filePending: 'Select a tabular file',
-      columns: 'Describe columns',
-      columnsPendingNoNode: 'Add a Column Descriptions node',
-      columnsPendingNoFile: 'Waiting for a loaded file',
-      columnsProgress: '{described} of {total} columns described',
-      metadata: 'Complete metadata',
-      metadataPending: 'Fill the metadata form until valid',
-      metadataDone: 'Passed on automatically',
-      crate: 'Prepare RO-Crate',
-      cratePending: 'Waiting for connected inputs',
-      crateDone: 'Ready to download',
-      coscine: 'Deposit in Coscine',
-      coscinePendingConnect: 'Waiting for RO-Crate inputs',
-      coscinePendingToken: 'Enter API token and select a resource',
-      coscineReady: 'Ready to upload',
-      coscineDone: 'RO-Crate uploaded',
-    },
-  },
-  de: {
-    sidebarHeading: 'Management von tabellarischen Daten',
-    nodesHeading: 'Knoten',
-    addNodeLabel: (label) => `${label} hinzufügen`,
-    templatesHeading: 'Workflow-Vorlagen',
-    templatesIntro: 'Waehle einen Start-Workflow. Die aktuelle Arbeitsflaeche wird ersetzt.',
-    workflowSharingLabel: 'Workflows teilen',
-    exportWorkflow: 'Workflow als JSON exportieren',
-    exportPrivacyNote:
-      'Die exportierte Datei enthaelt Knoteneinstellungen und eingegebene Texte, aber nicht die geladenen Tabellendaten.',
-    importFile: 'JSON importieren…',
-    coscineTemplate: 'Coscine-Workflow',
-    coscineTemplateDescription: 'RO-Crate vorbereiten und mit Coscine-Metadaten ablegen.',
-    roCrateTemplate: 'RO-Crate-Workflow',
-    roCrateTemplateDescription: 'Metadata Profile Search nutzen und das Ergebnis lokal paketieren.',
-    checklist: {
-      heading: 'Naechste Schritte',
-      file: 'Datei laden',
-      filePending: 'Waehle eine tabellarische Datei',
-      columns: 'Spalten beschreiben',
-      columnsPendingNoNode: 'Fuege einen Column-Descriptions-Knoten hinzu',
-      columnsPendingNoFile: 'Warte auf eine geladene Datei',
-      columnsProgress: '{described} von {total} Spalten beschrieben',
-      metadata: 'Metadaten ausfuellen',
-      metadataPending: 'Fuelle das Metadatenformular bis es gueltig ist',
-      metadataDone: 'Wird automatisch uebergeben',
-      crate: 'RO-Crate vorbereiten',
-      cratePending: 'Wartet auf verbundene Eingaben',
-      crateDone: 'Bereit zum Herunterladen',
-      coscine: 'In Coscine ablegen',
-      coscinePendingConnect: 'Wartet auf RO-Crate-Eingaben',
-      coscinePendingToken: 'API-Token eingeben und Ressource waehlen',
-      coscineReady: 'Bereit zum Hochladen',
-      coscineDone: 'RO-Crate hochgeladen',
-    },
-  },
-};
-
 /**
  * Creates editable column-description rows from spreadsheet headers while
  * preserving any descriptions and units already entered for unchanged headers.
@@ -674,144 +576,6 @@ function buildNodeTypeCounts(nodes) {
     counts[node.type] = (counts[node.type] ?? 0) + 1;
     return counts;
   }, {});
-}
-
-function countDescribedColumns(nodes) {
-  let total = 0;
-  let described = 0;
-
-  for (const node of nodes) {
-    if (node.type !== 'columnDescription' && node.type !== 'headerSchema') {
-      continue;
-    }
-
-    const fields = Array.isArray(node.data.fields) ? node.data.fields : [];
-
-    for (const field of fields) {
-      total += 1;
-      const hasDescription =
-        (field.description ?? '').trim() !== '' || (field.descriptionUri ?? '') !== '';
-
-      if (hasDescription) {
-        described += 1;
-      }
-    }
-  }
-
-  return { total, described };
-}
-
-/**
- * Derives the workflow-level checklist from the current graph state. Each step
- * reports done/pending and the node the user should act on, so the UI can
- * point to the current blocker instead of making the user inspect every node.
- * A step is done when its workflow state is complete or the user has checked
- * it off manually through checkedStepKeys.
- */
-function buildWorkflowChecklist(nodes, checklistText, checkedStepKeys = new Set()) {
-  const steps = [];
-
-  const tabularNodes = nodes.filter((node) => node.type === 'tabularFile');
-  const loadedTabularNode = tabularNodes.find((node) => node.data.fileName) ?? null;
-  steps.push({
-    key: 'file',
-    label: checklistText.file,
-    detail: loadedTabularNode ? loadedTabularNode.data.fileName : checklistText.filePending,
-    autoDone: Boolean(loadedTabularNode),
-    focusNodeId:
-      (tabularNodes.find((node) => !node.data.fileName) ?? tabularNodes[0])?.id ?? null,
-  });
-
-  const columnNodes = nodes.filter(
-    (node) => node.type === 'columnDescription' || node.type === 'headerSchema',
-  );
-  const { total, described } = countDescribedColumns(nodes);
-  let columnsDetail;
-  let columnsDone = false;
-
-  if (columnNodes.length === 0) {
-    columnsDetail = checklistText.columnsPendingNoNode;
-  } else if (total === 0) {
-    columnsDetail = checklistText.columnsPendingNoFile;
-  } else {
-    columnsDetail = checklistText.columnsProgress
-      .replace('{described}', String(described))
-      .replace('{total}', String(total));
-    columnsDone = described === total;
-  }
-
-  steps.push({
-    key: 'columns',
-    label: checklistText.columns,
-    detail: columnsDetail,
-    autoDone: columnsDone,
-    focusNodeId: columnNodes[0]?.id ?? null,
-  });
-
-  const metadataFormNodes = nodes.filter((node) => node.type === 'metadataForm');
-  const savedMetadataForm =
-    metadataFormNodes.find((node) => (node.data.serializedRdf ?? '').trim() !== '') ?? null;
-  steps.push({
-    key: 'metadata',
-    label: checklistText.metadata,
-    detail: savedMetadataForm ? checklistText.metadataDone : checklistText.metadataPending,
-    autoDone: Boolean(savedMetadataForm),
-    focusNodeId: metadataFormNodes[0]?.id ?? null,
-  });
-
-  const crateNodes = nodes.filter((node) => node.type === 'roCrate');
-  const readyCrateNode =
-    crateNodes.find((node) =>
-      (node.data.jsonLdContent?.jsonLd ?? '').trim() !== '' &&
-      Boolean(configuredDatasetLicense(node.data.sheets) || node.data.datasetLicense)) ?? null;
-  steps.push({
-    key: 'crate',
-    label: checklistText.crate,
-    detail: readyCrateNode ? checklistText.crateDone : checklistText.cratePending,
-    autoDone: Boolean(readyCrateNode),
-    focusNodeId: crateNodes[0]?.id ?? null,
-  });
-
-  for (const coscineNode of nodes.filter((node) => node.type === 'coscine')) {
-    const uploadState = coscineNode.data.coscineUploadState ?? {};
-    const crateReady = Boolean(
-      (coscineNode.data.roCrateInput?.jsonLdContent?.jsonLd ?? '').trim(),
-    ) && Boolean(configuredDatasetLicense(coscineNode.data.roCrateInput?.sheets)
-      || coscineNode.data.roCrateInput?.datasetLicense);
-    const metadataReady = Boolean(
-      (coscineNode.data.roCrateInput?.metadataContent ?? '').trim(),
-    );
-
-    let detail;
-    if (uploadState.uploadState === 'uploaded') {
-      detail = checklistText.coscineDone;
-    } else if (!crateReady || !metadataReady) {
-      detail = checklistText.coscinePendingConnect;
-    } else if (!uploadState.hasToken || !uploadState.hasSelectedResource) {
-      detail = checklistText.coscinePendingToken;
-    } else {
-      detail = checklistText.coscineReady;
-    }
-
-    steps.push({
-      key: `coscine-${coscineNode.id}`,
-      label: checklistText.coscine,
-      detail,
-      autoDone: uploadState.uploadState === 'uploaded',
-      focusNodeId: coscineNode.id,
-    });
-  }
-
-  const withManualChecks = steps.map((step) => ({
-    ...step,
-    done: step.autoDone || checkedStepKeys.has(step.key),
-  }));
-  const firstOpenIndex = withManualChecks.findIndex((step) => !step.done);
-
-  return withManualChecks.map((step, index) => ({
-    ...step,
-    status: step.done ? 'done' : index === firstOpenIndex ? 'current' : 'pending',
-  }));
 }
 
 /**
@@ -1306,68 +1070,16 @@ function deriveNodeData(nodes, edges, tabularMemory) {
   return annotateMetadataFormProfileInputs(nodesWithProfileValidity, edges);
 }
 
-function FitWorkflowView({ request }) {
-  const { fitView, getNodes, viewportInitialized } = useReactFlow();
-  const nodesInitialized = useNodesInitialized();
-  const fittedRequestIdRef = useRef(-1);
-
-  useEffect(() => {
-    if (!nodesInitialized || !viewportInitialized || fittedRequestIdRef.current === request.id) {
-      return undefined;
-    }
-
-    const currentNodeIds = new Set(getNodes().map((node) => node.id));
-    if (
-      currentNodeIds.size !== request.nodeIds.length ||
-      request.nodeIds.some((id) => !currentNodeIds.has(id))
-    ) {
-      return undefined;
-    }
-
-    const frameId = window.requestAnimationFrame(() => {
-      fitView({ padding: 0.2, maxZoom: 0.85, duration: request.id === 0 ? 0 : 350 });
-      fittedRequestIdRef.current = request.id;
-    });
-
-    return () => window.cancelAnimationFrame(frameId);
-  }, [fitView, getNodes, nodesInitialized, request, viewportInitialized]);
-
-  return null;
-}
-
-export default function App() {
+export default function App({ externalFlow }) {
   const [startupWorkflow] = useState(() => defaultStartupWorkflow);
   const [nodes, setNodes, onNodesChange] = useNodesState(startupWorkflow.nodes);
   const [edges, setEdges] = useEdgesState(startupWorkflow.edges);
   const [globalLanguage, setGlobalLanguage] = useState('en');
-  const [checkedStepKeys, setCheckedStepKeys] = useState(() => new Set());
-  const text = appText[globalLanguage] ?? appText.en;
-  const workflowSteps = buildWorkflowChecklist(nodes, text.checklist, checkedStepKeys);
-  const canvasRef = useRef(null);
-  const checklistRef = useRef(null);
-  const [checklistFits, setChecklistFits] = useState(false);
-
-  useLayoutEffect(() => {
-    const canvas = canvasRef.current;
-    const checklist = checklistRef.current;
-    if (!canvas || !checklist) return undefined;
-
-    const updateChecklistFit = () => {
-      setChecklistFits(checklist.offsetWidth <= canvas.clientWidth - 24);
-    };
-    const observer = new ResizeObserver(updateChecklistFit);
-    observer.observe(canvas);
-    observer.observe(checklist);
-    updateChecklistFit();
-    return () => observer.disconnect();
-  }, []);
-  const [reactFlowInstance, setReactFlowInstance] = useState(null);
   const [fitRequest, setFitRequest] = useState(() => ({
     id: 0,
     nodeIds: startupWorkflow.nodes.map((node) => node.id),
   }));
   const [connectionNotice, setConnectionNotice] = useState(null);
-  const importInputRef = useRef(null);
   const nodeIdCountRef = useRef(startupWorkflow.nodes.length);
   const nodeTypeCountsRef = useRef(buildNodeTypeCounts(startupWorkflow.nodes));
   const nodesRef = useRef(nodes);
@@ -2131,64 +1843,6 @@ export default function App() {
     }
   }, []);
 
-  const onDragStart = useCallback((event, template) => {
-    event.dataTransfer.setData('application/reactflow', JSON.stringify(template));
-    event.dataTransfer.effectAllowed = 'move';
-  }, []);
-
-  const focusStepNode = useCallback(
-    (nodeId) => {
-      if (!nodeId || !reactFlowInstance) {
-        return;
-      }
-
-      reactFlowInstance.fitView({
-        nodes: [{ id: nodeId }],
-        duration: 400,
-        padding: 0.3,
-        maxZoom: 1,
-      });
-    },
-    [reactFlowInstance],
-  );
-
-  const toggleStepChecked = useCallback((stepKey) => {
-    setCheckedStepKeys((currentKeys) => {
-      const nextKeys = new Set(currentKeys);
-
-      if (nextKeys.has(stepKey)) {
-        nextKeys.delete(stepKey);
-      } else {
-        nextKeys.add(stepKey);
-      }
-
-      return nextKeys;
-    });
-  }, []);
-
-  const handleStepClick = useCallback(
-    (step) => {
-      focusStepNode(step.focusNodeId);
-
-      // Checking a completed step would be a no-op, so only incomplete steps
-      // respond to the manual check toggle.
-      if (!step.autoDone) {
-        toggleStepChecked(step.key);
-      }
-    },
-    [focusStepNode, toggleStepChecked],
-  );
-
-  const onDragOver = useCallback((event) => {
-    const types = Array.from(event.dataTransfer.types);
-    if (!types.includes('application/reactflow')) {
-      return;
-    }
-
-    event.preventDefault();
-    event.dataTransfer.dropEffect = 'move';
-  }, []);
-
   const addTemplateAtPosition = useCallback(
     (template, position) => {
       if (template.type === 'quantityKindAndUnit') {
@@ -2269,35 +1923,6 @@ export default function App() {
     [globalLanguage, setEdges, setNodes],
   );
 
-  const onDrop = useCallback((event) => {
-    if (!reactFlowInstance) return;
-    const rawTemplate = event.dataTransfer.getData('application/reactflow');
-    if (!rawTemplate) return;
-    let template;
-    try {
-      template = JSON.parse(rawTemplate);
-    } catch {
-      return;
-    }
-    event.preventDefault();
-    const position = reactFlowInstance.screenToFlowPosition({
-      x: event.clientX,
-      y: event.clientY,
-    });
-    addTemplateAtPosition(template, position);
-  }, [addTemplateAtPosition, reactFlowInstance]);
-
-  const addTemplateAtCanvasCenter = useCallback((template) => {
-    if (!reactFlowInstance || !canvasRef.current) return;
-    const rect = canvasRef.current.getBoundingClientRect();
-    const offset = (nodeIdCountRef.current % 6) * 28;
-    const position = reactFlowInstance.screenToFlowPosition({
-      x: rect.left + rect.width / 2 + offset,
-      y: rect.top + rect.height / 2 + offset,
-    });
-    addTemplateAtPosition(template, position);
-  }, [addTemplateAtPosition, reactFlowInstance]);
-
   const handleExportWorkflow = useCallback(() => {
     const payload = {
       ...serializeSelection({
@@ -2346,11 +1971,10 @@ export default function App() {
       }
 
       let placedNodes = result.nodes;
-      if (payload.kind === 'node' && placedNodes.length === 1 && canvasRef.current) {
-        const rect = canvasRef.current.getBoundingClientRect();
+      if (payload.kind === 'node' && placedNodes.length === 1) {
         const center = reactFlowInstance.screenToFlowPosition({
-          x: rect.left + rect.width / 2,
-          y: rect.top + rect.height / 2,
+          x: window.innerWidth / 2,
+          y: window.innerHeight / 2,
         });
         placedNodes = placedNodes.map((node) => ({ ...node, position: center }));
       }
@@ -2694,7 +2318,6 @@ export default function App() {
       setNodes(nextNodes);
       setEdges(template.edges);
       setConnectionNotice(null);
-      setCheckedStepKeys(new Set());
       setFitRequest((current) => ({
         id: current.id + 1,
         nodeIds: nextNodes.map((node) => node.id),
@@ -2712,185 +2335,63 @@ export default function App() {
     ],
   );
 
-  return (
-    <div className="app-shell">
-      <header className="app-header">
-        <div className="app-header__top">
-          <img className="app-logo" src={rwthCaadLogo} alt="RWTH CAAD" />
-          <div className="global-language-selector" aria-label="Global language selection">
-            {globalLanguageOptions.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                className={`global-language-selector__button${
-                  globalLanguage === option.value ? ' selected' : ''
-                }`}
-                onClick={() => onGlobalLanguageChange(option.value)}
-                aria-pressed={globalLanguage === option.value}
-                aria-label={option.label}
-                title={option.label}
-              >
-                <img
-                  className="global-language-selector__icon"
-                  src={option.iconSrc}
-                  alt=""
-                  aria-hidden="true"
-                />
-              </button>
-            ))}
-          </div>
-        </div>
-      </header>
-      <aside className="sidebar">
-        <h1 className="sidebar-title">{text.sidebarHeading}</h1>
-        <section className="workflow-templates" aria-labelledby="workflow-templates-heading">
-          <h2 id="workflow-templates-heading">{text.templatesHeading}</h2>
-          <p className="workflow-templates__intro">{text.templatesIntro}</p>
-          <button
-            type="button"
-            className="workflow-template-card"
-            title={text.coscineTemplateDescription}
-            onClick={() => applyWorkflowTemplate('coscine')}
-          >
-            <span className="workflow-template-card__logos" aria-hidden="true">
-              <img src={roCrateLogo} alt="" />
-              <span>→</span>
-              <img src={coscineLogo} alt="" />
-            </span>
-            <span className="workflow-template-card__title">{text.coscineTemplate}</span>
-          </button>
-          <button
-            type="button"
-            className="workflow-template-card"
-            title={text.roCrateTemplateDescription}
-            onClick={() => applyWorkflowTemplate('ro-crate')}
-          >
-            <span className="workflow-template-card__logos" aria-hidden="true">
-              <img src={aimsIcon} alt="" />
-              <span>→</span>
-              <img src={roCrateLogo} alt="" />
-            </span>
-            <span className="workflow-template-card__title">{text.roCrateTemplate}</span>
-          </button>
-        </section>
-        <section className="node-exchange" aria-label={text.workflowSharingLabel}>
-          <div className="node-exchange__buttons">
-            <button
-              type="button"
-              className="node-exchange__button"
-              onClick={handleExportWorkflow}
-              title={text.exportPrivacyNote}
-            >
-              {text.exportWorkflow}
-            </button>
-            <button
-              type="button"
-              className="node-exchange__button"
-              onClick={() => importInputRef.current?.click()}
-            >
-              {text.importFile}
-            </button>
-            <input
-              ref={importInputRef}
-              type="file"
-              accept="application/json,.json"
-              hidden
-              tabIndex={-1}
-              aria-hidden="true"
-              onChange={handleImportFile}
-            />
-          </div>
-        </section>
-        <div className="sidebar-node-scroll">
-          <section className="nodes-section" aria-labelledby="nodes-heading">
-            <h2 id="nodes-heading">{text.nodesHeading}</h2>
-            <div className="node-palette">
-              {nodeTemplates.map((template) => (
-                <button
-                  key={template.type}
-                  type="button"
-                  draggable
-                  className="drag-button drag-button--with-icon"
-                  onDragStart={(event) => onDragStart(event, template)}
-                  onClick={() => addTemplateAtCanvasCenter(template)}
-                >
-                  <span className="drag-button__content">
-                    <img src={template.icon} alt="" className="drag-button__icon" />
-                    <span>{text.addNodeLabel(template.label)}</span>
-                  </span>
-                </button>
-              ))}
-            </div>
-          </section>
-        </div>
-        <div className="sidebar-footer">
-          <img className="sidebar-footer__logo" src={nfdi4ingLogo} alt="NFDI4Ing" />
-        </div>
-      </aside>
+  const deleteExternalNodes = useCallback((nodeIds) => {
+    const removedIds = new Set(nodeIds);
+    const removedNodes = nodesRef.current.filter((node) => removedIds.has(node.id));
+    if (removedNodes.length === 0) return;
+    onNodesDelete(removedNodes);
+    const nextEdges = edgesRef.current.filter(
+      (edge) => !removedIds.has(edge.source) && !removedIds.has(edge.target),
+    );
+    const nextNodes = deriveNodeData(
+      nodesRef.current.filter((node) => !removedIds.has(node.id)),
+      nextEdges,
+      tabularMemoryRef.current,
+    );
+    nodesRef.current = nextNodes;
+    edgesRef.current = nextEdges;
+    setNodes(nextNodes);
+    setEdges(nextEdges);
+  }, [onNodesDelete, setEdges, setNodes]);
 
-      <main className="canvas" ref={canvasRef} onDrop={onDrop} onDragOver={onDragOver}>
-        {connectionNotice ? (
-          <div className="connection-notice" role="status" aria-live="polite">
-            <span className="connection-notice__icon" aria-hidden="true">!</span>
-            <p>{connectionNotice.message}</p>
-            <button
-              type="button"
-              className="connection-notice__dismiss"
-              onClick={() => setConnectionNotice(null)}
-              aria-label="Dismiss connection notice"
-            >
-              ×
-            </button>
-          </div>
-        ) : null}
-        <nav
-          ref={checklistRef}
-          className={`workflow-checklist${checklistFits ? '' : ' workflow-checklist--hidden'}`}
-          aria-label={text.checklist.heading}
-          aria-hidden={!checklistFits}
-          inert={checklistFits ? undefined : ''}
-        >
-          <span className="workflow-checklist__heading">{text.checklist.heading}</span>
-          <ol className="workflow-checklist__steps">
-            {workflowSteps.map((step, index) => (
-              <li key={step.key}>
-                <button
-                  type="button"
-                  className={`workflow-checklist__step workflow-checklist__step--${step.status}`}
-                  onClick={() => handleStepClick(step)}
-                  disabled={!step.focusNodeId}
-                  aria-current={step.status === 'current' ? 'step' : undefined}
-                  aria-pressed={step.done ? true : undefined}
-                  title={step.detail}
-                >
-                  <span className="workflow-checklist__step-index">{index + 1}</span>
-                  <span className="workflow-checklist__step-text">
-                    <span className="workflow-checklist__step-label">{step.label}</span>
-                    <span className="workflow-checklist__step-detail">{step.detail}</span>
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ol>
-        </nav>
-        <ReactFlow
-          nodes={nodes}
-          edges={edges}
-          nodeTypes={nodeTypes}
-          minZoom={0.1}
-          onNodesChange={onNodesChange}
-          onEdgesChange={onEdgesChange}
-          onNodesDelete={onNodesDelete}
-          onConnect={onConnect}
-          isValidConnection={isValidConnection}
-          onInit={setReactFlowInstance}
-          deleteKeyCode={['Backspace', 'Delete']}
-        >
-          <FitWorkflowView request={fitRequest} />
-          <Controls />
-          <Background gap={16} size={1} />
-        </ReactFlow>
-      </main>
-    </div>
-  );
+  const startEmptyWorkflow = useCallback(() => {
+    deleteExternalNodes(nodesRef.current.map((node) => node.id));
+    nodeIdCountRef.current = 0;
+    nodeTypeCountsRef.current = {};
+    setConnectionNotice(null);
+  }, [deleteExternalNodes]);
+
+  useEffect(() => {
+    externalFlow.publish({
+      nodes,
+      edges,
+      templates: nodeTemplates,
+      language: globalLanguage,
+      notice: connectionNotice?.message || '',
+      fitRequest,
+      actions: {
+        addTemplate: (type, position) => {
+          const template = nodeTemplates.find((candidate) => candidate.type === type);
+          if (template) addTemplateAtPosition(template, position);
+        },
+        applyTemplate: applyWorkflowTemplate,
+        newWorkflow: startEmptyWorkflow,
+        importFile: (file) => handleImportFile({ target: { files: [file], value: '' } }),
+        exportWorkflow: handleExportWorkflow,
+        setLanguage: onGlobalLanguageChange,
+        onNodesChange,
+        onEdgesChange,
+        onConnect,
+        isValidConnection,
+        deleteNodes: deleteExternalNodes,
+      },
+    });
+  }, [
+    externalFlow, nodes, edges, globalLanguage, connectionNotice, fitRequest,
+    addTemplateAtPosition, applyWorkflowTemplate, handleImportFile, handleExportWorkflow,
+    onGlobalLanguageChange, onNodesChange, onEdgesChange, onConnect,
+    isValidConnection, deleteExternalNodes, startEmptyWorkflow,
+  ]);
+
+  return null;
 }
