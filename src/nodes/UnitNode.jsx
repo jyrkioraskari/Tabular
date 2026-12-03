@@ -5,7 +5,6 @@
 import { useEffect, useState } from 'react';
 import { queryUnits } from '../services/qudtService';
 import qudtAvatar from '../assets/qudt-avatar.jpg';
-import NodeHandle from './NodeHandle';
 import NodeInfoButton from './NodeInfoButton';
 
 const UNIT_DRAG_MIME_TYPE = 'application/tabulatrdm-unit';
@@ -14,6 +13,7 @@ export default function UnitNode({ id, data, selected }) {
   const [units, setUnits] = useState([]);
   const [selectedUnit, setSelectedUnit] = useState(null);
   const language = data.language ?? 'en';
+  const german = language === 'de';
   const [filterText, setFilterText] = useState('');
   const [status, setStatus] = useState('Loading units...');
   const [error, setError] = useState('');
@@ -41,7 +41,7 @@ export default function UnitNode({ id, data, selected }) {
   useEffect(() => {
     const abortController = new AbortController();
 
-    setStatus('Loading units...');
+    setStatus(german ? 'Einheiten werden geladen…' : 'Loading units...');
     setError('');
 
     queryUnits({
@@ -52,7 +52,9 @@ export default function UnitNode({ id, data, selected }) {
       .then((rows) => {
         setUnits(rows);
         setStatus(
-          rows.length === 1 ? '1 unit loaded.' : `${rows.length} units loaded.`,
+          german
+            ? `${rows.length} ${rows.length === 1 ? 'Einheit geladen.' : 'Einheiten geladen.'}`
+            : rows.length === 1 ? '1 unit loaded.' : `${rows.length} units loaded.`,
         );
       })
       .catch((loadError) => {
@@ -61,14 +63,14 @@ export default function UnitNode({ id, data, selected }) {
         }
 
         setUnits([]);
-        setError(loadError?.message || 'Unable to load units.');
+        setError(loadError?.message || (german ? 'Einheiten konnten nicht geladen werden.' : 'Unable to load units.'));
         setStatus('');
       });
 
     return () => {
       abortController.abort();
     };
-  }, [data.limit, data.offset]);
+  }, [data.limit, data.offset, german]);
 
   useEffect(() => {
     if (visibleUnits.length === 0) {
@@ -88,7 +90,6 @@ export default function UnitNode({ id, data, selected }) {
 
   return (
     <div className={`unit-node${selected ? ' selected' : ''}`}>
-      <NodeHandle type="target" />
       <div className="unit-node__header">
         <img src={qudtAvatar} alt="" className="unit-node__icon" />
         <p className="unit-node__title">{data.label}</p>
@@ -100,14 +101,14 @@ export default function UnitNode({ id, data, selected }) {
         className="unit-node__filter-input nodrag"
         value={filterText}
         onChange={(event) => setFilterText(event.target.value)}
-        aria-label="Filter units"
-        placeholder="Type to filter"
+        aria-label={german ? 'Einheiten filtern' : 'Filter units'}
+        placeholder={german ? 'Zum Filtern tippen' : 'Type to filter'}
       />
 
       {status ? <p className="unit-node__status">{status}</p> : null}
       {error ? <p className="unit-node__error">{error}</p> : null}
       {data.quantityKindLabel ? (
-        <p className="unit-node__status">Filtered by {data.quantityKindLabel}</p>
+          <p className="unit-node__status">{german ? 'Gefiltert nach' : 'Filtered by'} {data.quantityKindLabel}</p>
       ) : null}
 
       <div className="unit-node__results nodrag nopan nowheel">
@@ -127,7 +128,7 @@ export default function UnitNode({ id, data, selected }) {
                     event.dataTransfer.setData(
                       UNIT_DRAG_MIME_TYPE,
                       JSON.stringify({
-                        label: unit.label || 'Unnamed unit',
+                        label: unit.label || (german ? 'Unbenannte Einheit' : 'Unnamed unit'),
                         uri: unit.unit,
                         language: unit.labelLanguage,
                       }),
@@ -137,18 +138,17 @@ export default function UnitNode({ id, data, selected }) {
                   }}
                   onClick={() => setSelectedUnit(unit)}
                 >
-                  {unit.label || 'Unnamed unit'}
+                  {unit.label || (german ? 'Unbenannte Einheit' : 'Unnamed unit')}
                 </button>
               </li>
             ))}
           </ul>
         ) : (
-          <p>No units listed for this language.</p>
+          <p>{german ? 'Keine Einheiten für diese Sprache vorhanden.' : 'No units listed for this language.'}</p>
         )}
       </div>
 
       <NodeInfoButton nodeType="unit" language={data.language} />
-      <NodeHandle type="source" />
     </div>
   );
 }

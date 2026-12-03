@@ -5,7 +5,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { queryQuantityKinds } from '../services/qudtService';
 import qudtAvatar from '../assets/qudt-avatar.jpg';
-import NodeHandle from './NodeHandle';
 import NodeInfoButton from './NodeInfoButton';
 
 function capitalizeInitial(value) {
@@ -18,8 +17,8 @@ function capitalizeInitial(value) {
 
 export default function QuantityKindNode({ id, data, selected, onQuantityKindSelect }) {
   const [quantityKinds, setQuantityKinds] = useState([]);
-  const [selectedQuantityKind, setSelectedQuantityKind] = useState(null);
   const language = data.language ?? 'en';
+  const german = language === 'de';
   const [filterText, setFilterText] = useState('');
   const [status, setStatus] = useState('Loading quantity kinds...');
   const [error, setError] = useState('');
@@ -35,11 +34,10 @@ export default function QuantityKindNode({ id, data, selected, onQuantityKindSel
 
     return quantityKind.label.toLocaleLowerCase().includes(normalizedFilterText);
   });
-  const selectedQuantityKindKey = selectedQuantityKind?.qk || '';
+  const selectedQuantityKindKey = data.selectedQuantityKind?.qk || '';
 
   const selectQuantityKind = useCallback(
     (quantityKind) => {
-      setSelectedQuantityKind(quantityKind);
       onQuantityKindSelect?.(id, quantityKind);
     },
     [id, onQuantityKindSelect],
@@ -48,7 +46,7 @@ export default function QuantityKindNode({ id, data, selected, onQuantityKindSel
   useEffect(() => {
     const abortController = new AbortController();
 
-    setStatus('Loading quantity kinds...');
+    setStatus(german ? 'Größenarten werden geladen…' : 'Loading quantity kinds...');
     setError('');
 
     queryQuantityKinds({
@@ -59,7 +57,9 @@ export default function QuantityKindNode({ id, data, selected, onQuantityKindSel
       .then((rows) => {
         setQuantityKinds(rows);
         setStatus(
-          rows.length === 1 ? '1 quantity kind loaded.' : `${rows.length} quantity kinds loaded.`,
+          german
+            ? `${rows.length} ${rows.length === 1 ? 'Größenart geladen.' : 'Größenarten geladen.'}`
+            : rows.length === 1 ? '1 quantity kind loaded.' : `${rows.length} quantity kinds loaded.`,
         );
       })
       .catch((loadError) => {
@@ -68,36 +68,17 @@ export default function QuantityKindNode({ id, data, selected, onQuantityKindSel
         }
 
         setQuantityKinds([]);
-        setError(loadError?.message || 'Unable to load quantity kinds.');
+        setError(loadError?.message || (german ? 'Größenarten konnten nicht geladen werden.' : 'Unable to load quantity kinds.'));
         setStatus('');
       });
 
     return () => {
       abortController.abort();
     };
-  }, [data.limit, data.offset]);
-
-  useEffect(() => {
-    if (visibleQuantityKinds.length === 0) {
-      if (selectedQuantityKind) {
-        selectQuantityKind(null);
-      }
-
-      return;
-    }
-
-    const selectedIsVisible = visibleQuantityKinds.some(
-      (quantityKind) => quantityKind.qk === selectedQuantityKindKey,
-    );
-
-    if (!selectedIsVisible) {
-      selectQuantityKind(visibleQuantityKinds[0]);
-    }
-  }, [selectQuantityKind, selectedQuantityKind, selectedQuantityKindKey, visibleQuantityKinds]);
+  }, [data.limit, data.offset, german]);
 
   return (
     <div className={`quantity-kind-node${selected ? ' selected' : ''}`}>
-      <NodeHandle type="target" />
       <div className="quantity-kind-node__header">
         <img src={qudtAvatar} alt="" className="quantity-kind-node__icon" />
         <p className="quantity-kind-node__title">{data.label}</p>
@@ -109,11 +90,16 @@ export default function QuantityKindNode({ id, data, selected, onQuantityKindSel
         className="quantity-kind-node__filter-input nodrag"
         value={filterText}
         onChange={(event) => setFilterText(event.target.value)}
-        aria-label="Filter quantity kinds"
-        placeholder="Type to filter"
+        aria-label={german ? 'Größenarten filtern' : 'Filter quantity kinds'}
+        placeholder={german ? 'Zum Filtern tippen' : 'Type to filter'}
       />
 
       {status ? <p className="quantity-kind-node__status">{status}</p> : null}
+      {data.selectedQuantityKind ? (
+        <p className="quantity-kind-node__status">
+          {german ? 'Ausgewählt:' : 'Selected:'} {capitalizeInitial(data.selectedQuantityKind.label)}
+        </p>
+      ) : null}
       {error ? <p className="quantity-kind-node__error">{error}</p> : null}
 
       <div className="quantity-kind-node__results nowheel">
@@ -128,18 +114,17 @@ export default function QuantityKindNode({ id, data, selected, onQuantityKindSel
                   }`}
                   onClick={() => selectQuantityKind(quantityKind)}
                 >
-                  {capitalizeInitial(quantityKind.label) || 'Unnamed quantity kind'}
+                  {capitalizeInitial(quantityKind.label) || (german ? 'Unbenannte Größenart' : 'Unnamed quantity kind')}
                 </button>
               </li>
             ))}
           </ul>
         ) : (
-          <p>No quantity kinds listed for this language.</p>
+          <p>{german ? 'Keine Größenarten für diese Sprache vorhanden.' : 'No quantity kinds listed for this language.'}</p>
         )}
       </div>
 
       <NodeInfoButton nodeType="quantityKind" language={data.language} />
-      <NodeHandle type="source" />
     </div>
   );
 }

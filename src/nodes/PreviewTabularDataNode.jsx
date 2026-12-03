@@ -3,17 +3,16 @@
  * App.jsx provides headers and rows after parsing the loaded workbook.
  */
 import spreadsheetIcon from '../assets/matt-icons_text-x-office-generic-spreadsheet.svg';
-import NodeHandle from './NodeHandle';
 import NodeInfoButton from './NodeInfoButton';
 
 export default function PreviewTabularDataNode({ data, selected }) {
+  const german = data.language === 'de';
   const headers = Array.isArray(data.headers) ? data.headers : [];
   const rows = Array.isArray(data.rows) ? data.rows : [];
   const hasData = headers.length > 0;
 
   return (
     <div className={`preview-tabular-data-node${selected ? ' selected' : ''}`}>
-      <NodeHandle type="target" />
       <div className="preview-tabular-data-node__header">
         <img src={spreadsheetIcon} alt="" className="preview-tabular-data-node__icon" />
         <p className="preview-tabular-data-node__title">{data.label}</p>
@@ -25,7 +24,7 @@ export default function PreviewTabularDataNode({ data, selected }) {
             <thead>
               <tr>
                 {headers.map((header, index) => (
-                  <th key={`${header}-${index}`}>{header || `Column ${index + 1}`}</th>
+                  <th key={`${header}-${index}`}>{header || `${german ? 'Spalte' : 'Column'} ${index + 1}`}</th>
                 ))}
               </tr>
             </thead>
@@ -41,11 +40,10 @@ export default function PreviewTabularDataNode({ data, selected }) {
           </table>
         </div>
       ) : (
-        <p className="preview-tabular-data-node__empty">No tabular data loaded</p>
+        <p className="preview-tabular-data-node__empty">{german ? 'Keine Tabellendaten geladen' : 'No tabular data loaded'}</p>
       )}
 
       <NodeInfoButton nodeType="previewTabular" language={data.language} />
-      <NodeHandle type="source" />
     </div>
   );
 }

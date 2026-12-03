@@ -10,12 +10,12 @@ import {
   getProfileBaseUri,
 } from '../services/aimsApi';
 import aimsIcon from '../assets/aims.png';
-import NodeHandle from './NodeHandle';
 import NodeInfoButton from './NodeInfoButton';
 
 const SEARCH_DEBOUNCE_MS = 400;
 
 export default function MetadataProfileSearchNode({ id, data, selected, onProfileSelect }) {
+  const german = data.language === 'de';
   const abortControllerRef = useRef(null);
   const hasQueuedInitialSearchRef = useRef(false);
   const initialSearchText = data.defaultQuery ?? DEFAULT_PROFILE_QUERY;
@@ -28,6 +28,7 @@ export default function MetadataProfileSearchNode({ id, data, selected, onProfil
   const [isLoading, setIsLoading] = useState(false);
   const [selectedProfileBaseUri, setSelectedProfileBaseUri] = useState('');
   const [isLoadingProfile, setIsLoadingProfile] = useState(false);
+  const isInvalidated = data.invalidated === true;
 
   const runSearch = useCallback(async (query) => {
     const trimmedQuery = query.trim();
@@ -37,7 +38,7 @@ export default function MetadataProfileSearchNode({ id, data, selected, onProfil
     if (!trimmedQuery) {
       setProfiles([]);
       setError('');
-      setStatus('Enter a search string.');
+      setStatus(german ? 'Suchbegriff eingeben.' : 'Enter a search string.');
       setIsLoading(false);
       return;
     }
@@ -47,7 +48,7 @@ export default function MetadataProfileSearchNode({ id, data, selected, onProfil
 
     setIsLoading(true);
     setError('');
-    setStatus('Searching...');
+    setStatus(german ? 'Suche läuft…' : 'Searching...');
 
     try {
       const nextProfiles = await fetchAimsApplicationProfiles({
@@ -58,8 +59,8 @@ export default function MetadataProfileSearchNode({ id, data, selected, onProfil
       setProfiles(nextProfiles);
       setStatus(
         nextProfiles.length === 1
-          ? '1 metadata profile found.'
-          : `${nextProfiles.length} metadata profiles found.`,
+          ? (german ? '1 Metadatenprofil gefunden.' : '1 metadata profile found.')
+          : (german ? `${nextProfiles.length} Metadatenprofile gefunden.` : `${nextProfiles.length} metadata profiles found.`),
       );
     } catch (searchError) {
       if (searchError?.name === 'AbortError') {
@@ -67,7 +68,7 @@ export default function MetadataProfileSearchNode({ id, data, selected, onProfil
       }
 
       setProfiles([]);
-      setError(searchError?.message || 'Unable to search metadata profiles.');
+      setError(searchError?.message || (german ? 'Metadatenprofile konnten nicht durchsucht werden.' : 'Unable to search metadata profiles.'));
       setStatus('');
     } finally {
       if (abortControllerRef.current === abortController) {
@@ -75,7 +76,7 @@ export default function MetadataProfileSearchNode({ id, data, selected, onProfil
         setIsLoading(false);
       }
     }
-  }, []);
+  }, [german]);
 
   const handleSubmit = useCallback(
     (event) => {
@@ -87,6 +88,11 @@ export default function MetadataProfileSearchNode({ id, data, selected, onProfil
 
   const handleProfileSelect = useCallback(
     async (profile) => {
+      if (isInvalidated) {
+        setError(german ? 'Inaktiv: Die verbundene Coscine-Ressource liefert dieses Metadatenprofil.' : 'Inactive: the connected Coscine resource supplies this metadata form profile.');
+        return;
+      }
+
       const baseUri = getProfileBaseUri(profile);
 
       setSelectedProfileBaseUri(baseUri);
@@ -96,12 +102,12 @@ export default function MetadataProfileSearchNode({ id, data, selected, onProfil
       try {
         await onProfileSelect?.(id, profile);
       } catch (selectError) {
-        setError(selectError?.message || 'Unable to load selected metadata profile.');
+        setError(selectError?.message || (german ? 'Das ausgewählte Metadatenprofil konnte nicht geladen werden.' : 'Unable to load selected metadata profile.'));
       } finally {
         setIsLoadingProfile(false);
       }
     },
-    [id, onProfileSelect],
+    [id, isInvalidated, onProfileSelect, german],
   );
 
   useEffect(
@@ -118,7 +124,7 @@ export default function MetadataProfileSearchNode({ id, data, selected, onProfil
       abortControllerRef.current?.abort();
       setProfiles([]);
       setError('');
-      setStatus('Enter a search string.');
+      setStatus(german ? 'Suchbegriff eingeben.' : 'Enter a search string.');
       setIsLoading(false);
       return undefined;
     }
@@ -136,8 +142,7 @@ export default function MetadataProfileSearchNode({ id, data, selected, onProfil
   }, [runSearch, searchText]);
 
   return (
-    <div className={`profile-search-node${selected ? ' selected' : ''}`}>
-      <NodeHandle type="target" />
+    <div className={`profile-search-node${selected ? ' selected' : ''}${isInvalidated ? ' invalidated' : ''}`}>
       <div className="profile-search-node__header">
         <img src={aimsIcon} alt="" className="profile-search-node__icon" />
         <p className="profile-search-node__title">{data.label}</p>
@@ -145,7 +150,7 @@ export default function MetadataProfileSearchNode({ id, data, selected, onProfil
 
       <form className="profile-search-node__form nodrag nopan" onSubmit={handleSubmit}>
         <label className="profile-search-node__label" htmlFor={`profile-search-${id}`}>
-          Search string
+          {german ? 'Suchbegriff' : 'Search string'}
         </label>
         <div className="profile-search-node__controls">
           <input
@@ -161,12 +166,17 @@ export default function MetadataProfileSearchNode({ id, data, selected, onProfil
             className="profile-search-node__button"
             disabled={isLoading}
           >
-            {isLoading ? 'Searching...' : 'Search'}
+            {isLoading ? (german ? 'Suche läuft…' : 'Searching...') : (german ? 'Suchen' : 'Search')}
           </button>
         </div>
       </form>
 
       {status ? <p className="profile-search-node__status">{status}</p> : null}
+      {isInvalidated ? (
+        <p className="profile-search-node__invalidated">
+          {german ? 'Inaktiv, solange Coscine das Profil für das verbundene Metadatenformular liefert.' : 'Inactive while Coscine supplies the connected Metadata Form profile.'}
+        </p>
+      ) : null}
       {error ? <p className="profile-search-node__error">{error}</p> : null}
 
       <div className="profile-search-node__results nowheel">
@@ -183,23 +193,22 @@ export default function MetadataProfileSearchNode({ id, data, selected, onProfil
                     className={`profile-search-node__result-button${
                       isSelected ? ' selected' : ''
                     }`}
-                    disabled={isLoadingProfile}
+                    disabled={isLoadingProfile || isInvalidated}
                     title={baseUri || undefined}
                     onClick={() => handleProfileSelect(profile)}
                   >
-                    {profile.name || 'Unnamed metadata profile'}
+                    {profile.name || (german ? 'Unbenanntes Metadatenprofil' : 'Unnamed metadata profile')}
                   </button>
                 </li>
               );
             })}
           </ul>
         ) : (
-          <p>No metadata profiles listed yet.</p>
+          <p>{german ? 'Noch keine Metadatenprofile aufgelistet.' : 'No metadata profiles listed yet.'}</p>
         )}
       </div>
 
       <NodeInfoButton nodeType="profileSearch" language={data.language} />
-      <NodeHandle type="source" />
     </div>
   );
 }
